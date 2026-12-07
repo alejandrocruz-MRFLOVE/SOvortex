@@ -1,1035 +1,1638 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PLAYTIME CO. - Manual de Integração do Funcionário</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Creepster&family=VT323&display=swap" rel="stylesheet">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vortex OS — Sistema Operacional</title>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-top: #060a22;
+      --bg-mid: #0e1a4a;
+      --bg-bot: #1a2d73;
+      --surface: rgba(9, 15, 38, 0.84);
+      --header-bg: rgba(5, 9, 25, 0.88);
+      --border: #5c7cfa;
+      --glow: rgba(100, 223, 223, 0.25);
+      --text: #f0f4ff;
+      --muted: #99ade6;
+      --green: #5ef29c;
+      --cyan: #64dfdf;
+      --yellow: #ffd166;
+      --pink: #ff8fab;
+      --purple: #d0a2ff;
+      --pine-color: rgba(215, 228, 255, 0.16);
+      --cloud-color: rgba(255, 166, 158, 0.28);
+      --font-size: 21px;
+    }
 
-    <style>
-        body {
-            background-color: #050508;
-            color: #d1d5db;
-            font-family: 'Share Tech Mono', monospace;
-            overflow-x: hidden;
-            user-select: none;
-        }
+    /* Tema 2: Aurora Cyberpunk */
+    body.theme-aurora {
+      --bg-top: #070314;
+      --bg-mid: #160936;
+      --bg-bot: #241054;
+      --surface: rgba(14, 7, 34, 0.86);
+      --header-bg: rgba(9, 4, 24, 0.9);
+      --border: #b5179e;
+      --glow: rgba(181, 23, 158, 0.32);
+      --cyan: #4cc9f0;
+      --green: #72efdd;
+      --pine-color: rgba(114, 239, 221, 0.12);
+      --cloud-color: rgba(247, 37, 133, 0.22);
+    }
 
-        /* Efeito CRT / VHS */
-        .crt::before {
-            content: " ";
-            display: block;
-            position: fixed;
-            top: 0; left: 0; bottom: 0; right: 0;
-            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.4) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.05), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.05));
-            z-index: 50;
-            background-size: 100% 3px, 6px 100%;
-            pointer-events: none;
-        }
+    /* Tema 3: Modo Dia (ideal para salas muito claras/projetor) */
+    body.theme-day {
+      --bg-top: #1d4ed8;
+      --bg-mid: #3b82f6;
+      --bg-bot: #93c5fd;
+      --surface: rgba(15, 23, 42, 0.90);
+      --header-bg: rgba(15, 23, 42, 0.94);
+      --border: #38bdf8;
+      --glow: rgba(56, 189, 248, 0.3);
+      --pine-color: rgba(255, 255, 255, 0.35);
+      --cloud-color: rgba(255, 255, 255, 0.45);
+    }
 
-        .scanline {
-            width: 100%;
-            height: 120px;
-            z-index: 51;
-            background: linear-gradient(0deg, rgba(0,0,0,0) 0%, rgba(255, 255, 255, 0.08) 10%, rgba(0,0,0,0) 100%);
-            opacity: 0.7;
-            position: fixed;
-            bottom: 100%;
-            pointer-events: none;
-            animation: scanline 7s linear infinite;
-        }
+    /* Acessibilidade: Alto Contraste */
+    body.high-contrast {
+      --bg-top: #000 !important;
+      --bg-mid: #000 !important;
+      --bg-bot: #000 !important;
+      --surface: #000 !important;
+      --header-bg: #000 !important;
+      --border: #ffea00 !important;
+      --glow: transparent !important;
+      --text: #fff !important;
+    }
 
-        @keyframes scanline {
-            0% { top: -10%; }
-            100% { top: 110%; }
-        }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
 
-        .glitch-text {
-            text-shadow: 2px 0 #e60000, -2px 0 #0055ff;
-            animation: glitch-anim 2s infinite alternate;
-        }
+    body {
+      min-height: 100vh;
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 55%, var(--bg-bot) 100%);
+      color: var(--text);
+      font-family: 'VT323', monospace;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow-x: hidden;
+      transition: background 0.4s ease;
+    }
 
-        @keyframes glitch-anim {
-            0% { text-shadow: 2px 0 #e60000, -2px 0 #0055ff; }
-            50% { text-shadow: -2px 0 #e60000, 2px 0 #0055ff; }
-            100% { text-shadow: 1px -1px #e60000, -1px 1px #0055ff; }
-        }
+    /* Tela de Boot Inicial com o Emblema Oficial */
+    #bootScreen {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at center, #0e1a4a 0%, #050817 85%);
+      z-index: 999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+      transition: opacity 0.5s ease;
+    }
 
-        /* Lanterna / Flashlight Overlay */
-        #flashlight-overlay {
-            position: fixed;
-            top: 0; left: 0; width: 100vw; height: 100vh;
-            pointer-events: none;
-            z-index: 45;
-            transition: background 0.1s ease;
-        }
+    #bootScreen.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
 
-        /* Molduras Industriais */
-        .playtime-border-red {
-            border: 3px solid #dc2626;
-            box-shadow: 0 0 15px rgba(220, 38, 38, 0.3);
-        }
+    .boot-emblem {
+      width: 175px;
+      height: 175px;
+      margin-bottom: 14px;
+      filter: drop-shadow(0 0 18px rgba(100, 223, 223, 0.4));
+      animation: floatEmblem 2.4s ease-in-out infinite;
+    }
 
-        .playtime-border-blue {
-            border: 3px solid #2563eb;
-            box-shadow: 0 0 15px rgba(37, 99, 235, 0.3);
-        }
+    @keyframes floatEmblem {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
 
-        .playtime-border-yellow {
-            border: 3px solid #eab308;
-            box-shadow: 0 0 15px rgba(234, 179, 8, 0.3);
-        }
+    .boot-log {
+      font-size: 20px;
+      color: var(--green);
+      max-width: 520px;
+      text-align: left;
+      line-height: 1.45;
+      min-height: 120px;
+    }
 
-        /* Estilo Censurado */
-        .censored {
-            background-color: #111;
-            color: #ef4444;
-            border-bottom: 2px dashed #ef4444;
-            cursor: pointer;
-            padding: 0 4px;
-            transition: all 0.3s;
-        }
-        .censored:hover, .censored.revealed {
-            background-color: #ef4444;
-            color: #000;
-            font-weight: bold;
-        }
+    .boot-bar-wrap {
+      width: 320px;
+      height: 14px;
+      border: 2px solid var(--border);
+      margin-top: 14px;
+      background: #080d24;
+      padding: 2px;
+    }
 
-        /* Efeito Tremor de Tela para Jumpscare */
-        @keyframes shake {
-            0% { transform: translate(2px, 2px) rotate(0deg); }
-            20% { transform: translate(-4px, -2px) rotate(-1deg); }
-            40% { transform: translate(-3px, 0px) rotate(1deg); }
-            60% { transform: translate(3px, 2px) rotate(0deg); }
-            80% { transform: translate(2px, -2px) rotate(2deg); }
-            100% { transform: translate(1px, -2px) rotate(-1deg); }
-        }
+    .boot-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--cyan), var(--green));
+      transition: width 0.25s linear;
+    }
 
-        .jumpscare-shake {
-            animation: shake 0.08s infinite;
-        }
-    </style>
+    /* Paisagem Pixel Art Sutil no Fundo */
+    .scenery {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .stars-layer {
+      position: absolute;
+      inset: 0;
+      background-image:
+        radial-gradient(2px 2px at 10% 16%, #fff, transparent),
+        radial-gradient(2px 2px at 24% 28%, #ffd166, transparent),
+        radial-gradient(3px 3px at 42% 11%, #fff, transparent),
+        radial-gradient(2px 2px at 61% 22%, #64dfdf, transparent),
+        radial-gradient(2px 2px at 76% 14%, #fff, transparent),
+        radial-gradient(3px 3px at 89% 26%, #ffd166, transparent),
+        radial-gradient(2px 2px at 18% 46%, #fff, transparent),
+        radial-gradient(2px 2px at 83% 44%, #fff, transparent);
+      animation: twinkle 4s ease-in-out infinite alternate;
+    }
+
+    @keyframes twinkle {
+      0% { opacity: 0.45; }
+      100% { opacity: 0.95; }
+    }
+
+    .sky-moon {
+      position: absolute;
+      top: 68px;
+      right: 8%;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: #ffe066;
+      box-shadow: 0 0 28px rgba(255, 224, 102, 0.35);
+      opacity: 0.85;
+    }
+
+    .sky-cloud {
+      position: absolute;
+      background: var(--cloud-color);
+      height: 16px;
+      border-radius: 4px;
+      box-shadow: 14px -8px 0 4px var(--cloud-color), -14px 4px 0 2px var(--cloud-color);
+    }
+
+    .sky-cloud.c1 { top: 96px; right: 6%; width: 76px; }
+    .sky-cloud.c2 { top: 82px; left: 14%; width: 62px; }
+
+    /* Silhueta dos Pinheiros Nevados no Rodapé (igual ao emblema) */
+    .pines-horizon {
+      position: absolute;
+      bottom: 48px;
+      left: 0;
+      right: 0;
+      height: 75px;
+      background-image: repeating-linear-gradient(
+        90deg,
+        transparent 0px,
+        transparent 18px,
+        var(--pine-color) 18px,
+        var(--pine-color) 22px,
+        transparent 22px,
+        transparent 44px
+      );
+      mask-image: linear-gradient(to top, rgba(0,0,0,1) 30%, rgba(0,0,0,0) 100%);
+      -webkit-mask-image: linear-gradient(to top, rgba(0,0,0,1) 30%, rgba(0,0,0,0) 100%);
+    }
+
+    /* Cabeçalho Glassmorphism */
+    header {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 24px;
+      background: var(--header-bg);
+      backdrop-filter: blur(8px);
+      border-bottom: 2px solid var(--border);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .header-logo {
+      width: 46px;
+      height: 46px;
+      filter: drop-shadow(0 0 8px rgba(100, 223, 223, 0.45));
+    }
+
+    .brand-info h1 {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 13px;
+      letter-spacing: 1px;
+      color: #fff;
+      text-shadow: 2px 2px 0 rgba(76, 110, 245, 0.7);
+    }
+
+    .brand-info span {
+      font-size: 16px;
+      color: var(--cyan);
+    }
+
+    .status-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 18px;
+      color: var(--muted);
+    }
+
+    .status-pill {
+      background: rgba(20, 32, 74, 0.65);
+      border: 1px solid rgba(92, 124, 250, 0.45);
+      padding: 3px 10px;
+      border-radius: 3px;
+    }
+
+    .status-pill strong {
+      color: var(--green);
+      font-weight: normal;
+    }
+
+    /* Área Central */
+    main {
+      position: relative;
+      z-index: 2;
+      flex: 1;
+      width: 100%;
+      max-width: 980px;
+      margin: 18px auto;
+      padding: 0 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .console-window {
+      background: var(--surface);
+      backdrop-filter: blur(10px);
+      border: 2px solid var(--border);
+      box-shadow:
+        0 14px 36px rgba(0, 0, 0, 0.5),
+        0 0 24px var(--glow);
+      display: flex;
+      flex-direction: column;
+      height: 48vh;
+      min-height: 300px;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .window-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 14px;
+      background: rgba(18, 30, 72, 0.85);
+      border-bottom: 2px solid rgba(92, 124, 250, 0.4);
+      font-size: 17px;
+      color: var(--muted);
+    }
+
+    .win-dots {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      display: inline-block;
+    }
+    .dot.d1 { background: var(--pink); }
+    .dot.d2 { background: var(--yellow); }
+    .dot.d3 { background: var(--green); }
+
+    .output {
+      flex: 1;
+      padding: 16px;
+      overflow-y: auto;
+      font-size: var(--font-size);
+      line-height: 1.42;
+      white-space: pre-wrap;
+    }
+
+    .msg-sys { color: var(--cyan); }
+    .msg-ok { color: var(--green); }
+    .msg-ai { color: var(--purple); }
+    .msg-warn { color: var(--yellow); }
+    .msg-err { color: var(--pink); }
+    .msg-user { color: #ffffff; }
+
+    .input-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border-top: 2px solid rgba(92, 124, 250, 0.4);
+      background: rgba(4, 7, 20, 0.88);
+    }
+
+    .prompt {
+      color: var(--green);
+      font-size: var(--font-size);
+    }
+
+    #cmdInput {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: #fff;
+      font-family: 'VT323', monospace;
+      font-size: var(--font-size);
+    }
+
+    /* Gaveta de Aplicativos / Jogos / Gráficos */
+    .app-drawer {
+      display: none;
+      background: var(--surface);
+      backdrop-filter: blur(10px);
+      border: 2px solid var(--cyan);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+      padding: 14px 16px;
+      font-size: 20px;
+      border-radius: 4px;
+      animation: slideUp 0.2s ease-out;
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .app-drawer.open {
+      display: block;
+    }
+
+    .drawer-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      color: var(--yellow);
+      border-bottom: 1px dashed rgba(255, 255, 255, 0.2);
+      padding-bottom: 6px;
+    }
+
+    .app-drawer input,
+    .app-drawer textarea {
+      width: 100%;
+      background: rgba(5, 8, 23, 0.9);
+      border: 1px solid var(--border);
+      color: #fff;
+      font-family: 'VT323', monospace;
+      font-size: 20px;
+      padding: 6px 10px;
+      margin-top: 6px;
+    }
+
+    /* Gráficos de Desempenho */
+    .bar-row { margin: 10px 0; }
+    .bar-label {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 4px;
+    }
+    .bar-track {
+      width: 100%;
+      height: 18px;
+      background: #060a1e;
+      border: 1px solid var(--border);
+    }
+    .bar-fill {
+      height: 100%;
+      transition: width 0.5s ease;
+    }
+
+    /* Canvas dos Mini-Jogos */
+    .game-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      align-items: center;
+    }
+
+    canvas#gameCanvas {
+      background: #050817;
+      border: 2px solid var(--green);
+      box-shadow: 0 0 14px rgba(94, 242, 156, 0.2);
+      image-rendering: pixelated;
+      cursor: pointer;
+    }
+
+    .game-switcher {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    /* Dock Inferior */
+    footer.dock {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 16px;
+      background: var(--header-bg);
+      backdrop-filter: blur(8px);
+      border-top: 2px solid var(--border);
+    }
+
+    .dock-btn {
+      background: rgba(24, 38, 88, 0.85);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: 'VT323', monospace;
+      font-size: 19px;
+      padding: 5px 12px;
+      cursor: pointer;
+      transition: transform 0.12s, border-color 0.15s, box-shadow 0.15s;
+      border-radius: 3px;
+    }
+
+    .dock-btn:hover {
+      border-color: var(--cyan);
+      color: var(--cyan);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(100, 223, 223, 0.25);
+    }
+
+    .dock-btn.ai-btn {
+      border-color: #c77dff;
+      color: var(--purple);
+    }
+
+    .dock-btn.highlight {
+      border-color: var(--green);
+      color: var(--green);
+    }
+
+    .dock-btn.active-tab {
+      background: var(--green);
+      color: #050817;
+      border-color: var(--green);
+      font-weight: bold;
+    }
+  </style>
 </head>
-<body class="crt relative">
+<body>
 
-    <!-- Overlay de Lanterna Dinâmica -->
-    <div id="flashlight-overlay"></div>
+  <!-- Definição SVG do Logotipo Oficial do Vortex OS (Asas, Engrenagens, Lua, Nuvens e Pinheiros) -->
+  <svg width="0" height="0" style="position:absolute;">
+    <defs>
+      <g id="vortex-official-logo">
+        <!-- Círculo externo -->
+        <circle cx="100" cy="100" r="84" fill="#0b153d" stroke="#4cc9f0" stroke-width="4" />
+        <!-- Raios de luz internos -->
+        <g stroke="#90e0ef" stroke-width="2" opacity="0.75">
+          <line x1="100" y1="36" x2="100" y2="56" />
+          <line x1="82" y1="39" x2="88" y2="58" />
+          <line x1="118" y1="39" x2="112" y2="58" />
+          <line x1="66" y1="47" x2="76" y2="63" />
+          <line x1="134" y1="47" x2="124" y2="63" />
+          <line x1="100" y1="164" x2="100" y2="144" />
+          <line x1="82" y1="161" x2="88" y2="142" />
+          <line x1="118" y1="161" x2="112" y2="142" />
+          <line x1="66" y1="153" x2="76" y2="137" />
+          <line x1="134" y1="153" x2="124" y2="137" />
+        </g>
+        <!-- Lua amarela no topo -->
+        <circle cx="100" cy="24" r="11" fill="#ffd166" />
+        <circle cx="104" cy="22" r="9" fill="#0b153d" />
+        <!-- Nuvens pastel no topo -->
+        <path d="M36 32 Q46 20 58 28 Q68 22 76 32 Z" fill="#ff8fab" />
+        <path d="M124 32 Q134 20 146 28 Q156 22 164 32 Z" fill="#ffb5a7" />
+        <!-- Engrenagens -->
+        <circle cx="132" cy="64" r="9" fill="none" stroke="#ffd166" stroke-width="4" stroke-dasharray="4 2" />
+        <circle cx="68" cy="132" r="11" fill="none" stroke="#ff8fab" stroke-width="4" stroke-dasharray="5 2" />
+        <circle cx="132" cy="130" r="6" fill="none" stroke="#64dfdf" stroke-width="3" />
+        <!-- Asas Brancas Laterais -->
+        <path d="M52 84 L20 68 L28 84 L18 92 L32 100 L22 110 L52 114 Z" fill="#f8f9fa" />
+        <path d="M148 84 L180 68 L172 84 L182 92 L168 100 L178 110 L148 114 Z" fill="#f8f9fa" />
+        <!-- Pinheiros Nevados na Base -->
+        <g fill="#e0e7ff">
+          <polygon points="48,162 56,144 64,162" />
+          <polygon points="64,168 73,146 82,168" />
+          <polygon points="82,172 91,148 100,172" />
+          <polygon points="100,172 109,148 118,172" />
+          <polygon points="118,168 127,146 136,168" />
+          <polygon points="136,162 144,144 152,162" />
+        </g>
+        <!-- Placa Central VORTEX OS -->
+        <rect x="52" y="76" width="96" height="46" rx="4" fill="#0d1b4c" stroke="#ffffff" stroke-width="3" />
+        <text x="100" y="96" text-anchor="middle" fill="#ffffff" font-family="'Press Start 2P', monospace" font-size="11">VORTEX</text>
+        <text x="100" y="114" text-anchor="middle" fill="#64dfdf" font-family="'Press Start 2P', monospace" font-size="11">OS</text>
+      </g>
+    </defs>
+  </svg>
 
-    <!-- Efeito de Varredura VHS -->
-    <div class="scanline"></div>
+  <!-- Tela de Boot Inicial com o Emblema -->
+  <div id="bootScreen">
+    <svg class="boot-emblem" viewBox="0 0 200 200">
+      <use href="#vortex-official-logo" />
+    </svg>
+    <div class="boot-log" id="bootLog"></div>
+    <div class="boot-bar-wrap">
+      <div class="boot-bar-fill" id="bootBar"></div>
+    </div>
+  </div>
 
-    <!-- Botão Flutuante Fixo: Lanterna -->
-    <div class="fixed bottom-6 right-6 z-50 flex flex-col gap-2">
-        <button onclick="toggleEmergencyAlarm()" class="bg-red-600 hover:bg-red-700 text-white font-bold p-3 rounded-full shadow-2xl border-2 border-yellow-400 animate-pulse flex items-center justify-center font-mono text-xs">
-            🚨 ALARME
-        </button>
-        <button onclick="cycleFlashlightMode()" id="btn-flashlight" class="bg-yellow-500 hover:bg-yellow-400 text-black font-extrabold p-3 rounded-full shadow-2xl border-2 border-black flex items-center justify-center font-mono text-xs">
-            🔦 LANTERNA: FOCO
-        </button>
+  <!-- Paisagem Pixel Art Noturna -->
+  <div class="scenery">
+    <div class="stars-layer"></div>
+    <div class="sky-moon"></div>
+    <div class="sky-cloud c1"></div>
+    <div class="sky-cloud c2"></div>
+    <div class="pines-horizon"></div>
+  </div>
+
+  <!-- Cabeçalho Limpo com Logo Oficial -->
+  <header>
+    <div class="brand">
+      <svg class="header-logo" viewBox="0 0 200 200">
+        <use href="#vortex-official-logo" />
+      </svg>
+      <div class="brand-info">
+        <h1>VORTEX OS</h1>
+        <span>Console Edition • PC &amp; Notebook</span>
+      </div>
+    </div>
+    <div class="status-bar">
+      <span class="status-pill">RAM: <strong id="ramHud">320 MB</strong></span>
+      <span class="status-pill">Firewall: <strong id="fwHud">ON</strong></span>
+      <span class="status-pill">2º Controle: <strong id="duoHud">Standby</strong></span>
+      <span class="status-pill" id="clockHud">--:--</span>
+    </div>
+  </header>
+
+  <!-- Área Principal -->
+  <main>
+    <div class="console-window">
+      <div class="window-bar">
+        <div class="win-dots">
+          <span class="dot d1"></span>
+          <span class="dot d2"></span>
+          <span class="dot d3"></span>
+          <span style="margin-left:6px;">VORTEX TERMINAL • SETAS ↑↓ HISTÓRICO • TAB COMPLETAR</span>
+        </div>
+        <span id="gameHud" style="color:var(--green);">Quick-Resume: 3 Jogos</span>
+      </div>
+
+      <div class="output" id="output" aria-live="polite"></div>
+
+      <div class="input-bar">
+        <span class="prompt">vortex@pc:~$</span>
+        <input
+          type="text"
+          id="cmdInput"
+          placeholder="Digite um comando (ex: ajuda, resume, tema, apresentar) ou pergunte para a IA..."
+          autocomplete="off"
+        />
+        <button class="dock-btn" onclick="handleSend()">Enviar</button>
+      </div>
     </div>
 
-    <!-- Barra de Alerta / Header Playtime Co. -->
-    <header class="bg-black/90 border-b-4 border-yellow-500 p-4 sticky top-0 z-40 backdrop-blur">
-        <div class="max-w-6xl mx-auto flex flex-wrap justify-between items-center gap-4">
-            <div class="flex items-center space-x-3">
-                <!-- Logo SVG Nativo Playtime Co -->
-                <svg class="w-10 h-10" viewBox="0 0 100 100">
-                    <rect x="5" y="5" width="90" height="90" rx="15" fill="#dc2626" stroke="#facc15" stroke-width="6"/>
-                    <text x="50" y="68" font-family="'VT323', monospace" font-size="65" font-weight="bold" fill="#facc15" text-anchor="middle">P</text>
-                </svg>
-                <div>
-                    <h1 class="text-2xl font-extrabold tracking-widest text-yellow-400 font-mono glitch-text">PLAYTIME CO.</h1>
-                    <p class="text-xs text-gray-400">SISTEMA DE INTEGRAÇÃO DE FUNCIONÁRIOS v4.02 - 1995</p>
-                </div>
-            </div>
-            
-            <div class="flex items-center gap-3 text-sm">
-                <button id="btn-audio" onclick="toggleAmbience()" class="bg-zinc-900 border border-yellow-500 hover:bg-yellow-500 hover:text-black px-3 py-1.5 rounded text-yellow-400 transition font-mono">
-                    🎵 TRILHA SONORA: OFF
-                </button>
-                <button onclick="triggerGlitchEffect()" class="bg-red-950 border border-red-600 hover:bg-red-600 hover:text-white px-3 py-1.5 rounded text-red-400 transition font-mono">
-                    ⚠️ FALHA VHS
-                </button>
-            </div>
-        </div>
-    </header>
+    <!-- Gaveta Dinâmica de Apps / Jogos / Gráficos -->
+    <div class="app-drawer" id="appDrawer">
+      <div class="drawer-header">
+        <span id="drawerTitle">Aplicativo</span>
+        <button class="dock-btn" style="padding:2px 8px;" onclick="closeDrawer()">Fechar [X]</button>
+      </div>
+      <div id="drawerBody"></div>
+    </div>
+  </main>
 
-    <!-- Conteúdo Principal do Manual -->
-    <main class="max-w-5xl mx-auto px-4 py-8 space-y-12">
+  <!-- Barra Inferior Compacta -->
+  <footer class="dock">
+    <button class="dock-btn ai-btn" onclick="openAiMenu()">🤖 Vortex AI</button>
+    <button class="dock-btn highlight" onclick="execute('apresentar')">🎤 Apresentar</button>
+    <button class="dock-btn" onclick="execute('resume')">⚡ Quick-Resume</button>
+    <button class="dock-btn" onclick="execute('duo')">🎮 Quick-Duo</button>
+    <button class="dock-btn" onclick="execute('desempenho')">📊 RAM &amp; Bateria</button>
+    <button class="dock-btn" onclick="execute('arquivos')">📁 Arquivos</button>
+    <button class="dock-btn" onclick="execute('notas')">📝 Notas</button>
+    <button class="dock-btn" onclick="execute('apps')">📦 Apps</button>
+    <button class="dock-btn" onclick="execute('scan')">🛡️ Segurança</button>
+    <button class="dock-btn" onclick="execute('acessibilidade')">♿ Acessível</button>
+    <button class="dock-btn" onclick="cycleTheme()">🎨 Tema</button>
+    <button class="dock-btn" onclick="execute('limpar')">🧹 Limpar</button>
+  </footer>
 
-        <!-- Banner de Boas-Vindas Assustador -->
-        <section class="bg-zinc-950 p-6 rounded-lg playtime-border-yellow relative overflow-hidden">
-            <div class="relative z-10 space-y-4">
-                <div class="inline-block bg-yellow-500 text-black px-3 py-1 text-xs font-bold tracking-widest uppercase rounded">
-                    DOCUMENTO CONFIDENCIAL - Apenas para novos contratados
-                </div>
-                <h2 class="text-3xl md:text-4xl font-bold text-white uppercase tracking-wider font-mono">
-                    Bem-vindo à Família Playtime!
-                </h2>
-                <p class="text-gray-300 leading-relaxed">
-                    Você foi selecionado para fazer parte da maior fábrica de brinquedos do mundo! Na <span class="text-yellow-400 font-bold">Playtime Co.</span>, nossa missão é trazer alegria a milhões de crianças. Porém, para manter nossos segredos de fabricação protegidos e nossas instalações funcionando perfeitamente, você deve seguir este manual rigorosamente.
-                </p>
-                <div class="p-4 bg-red-950/40 border-l-4 border-red-600 text-red-300 text-sm">
-                    <strong>AVISO DE SEGURANÇA:</strong> Quaisquer ruídos metálicos, passos em dutos de ventilação ou brinquedos fora do lugar devem ser ignorados e comunicados imediatamente ao Setor de Inovação.
-                </div>
-            </div>
-        </section>
+  <script>
+    const output = document.getElementById('output');
+    const cmdInput = document.getElementById('cmdInput');
+    const appDrawer = document.getElementById('appDrawer');
+    const drawerTitle = document.getElementById('drawerTitle');
+    const drawerBody = document.getElementById('drawerBody');
 
-        <!-- GERADOR DE CRACHÁ DO FUNCIONÁRIO (INTERATIVO) -->
-        <section class="bg-zinc-900/90 p-6 rounded-lg border-2 border-yellow-500 shadow-xl">
-            <h3 class="text-xl font-bold text-yellow-400 mb-4 font-mono flex items-center gap-2">
-                <span>🪪</span> CRACHÁ OFICIAL DE IDENTIFICAÇÃO
-            </h3>
-            <div class="grid md:grid-cols-2 gap-6 items-center">
-                <div class="space-y-4">
-                    <p class="text-xs text-gray-300">Digite seus dados para emitir sua credencial temporária de acesso às instalações da Playtime Co.</p>
-                    <div>
-                        <label class="block text-xs text-yellow-500 mb-1">NOME DO FUNCIONÁRIO:</label>
-                        <input type="text" id="badge-name-input" placeholder="Ex: John Doe" oninput="updateBadge()" class="w-full bg-black border border-yellow-600 text-yellow-400 p-2 rounded text-sm focus:outline-none focus:border-red-500 font-mono">
-                    </div>
-                    <div>
-                        <label class="block text-xs text-yellow-500 mb-1">SETOR / CARGO:</label>
-                        <select id="badge-role-input" onchange="updateBadge()" class="w-full bg-black border border-yellow-600 text-yellow-400 p-2 rounded text-sm focus:outline-none focus:border-red-500 font-mono">
-                            <option value="Operador do GrabPack">Operador do GrabPack</option>
-                            <option value="Técnico de Manutenção Noturna">Técnico de Manutenção Noturna</option>
-                            <option value="Assistente do Setor de Inovação">Assistente do Setor de Inovação</option>
-                            <option value="Supervisor de Testes Biológicos">Supervisor de Testes Biológicos</option>
-                        </select>
-                    </div>
-                </div>
+    const savedNotes = localStorage.getItem('vortex_notes');
+    const savedFiles = localStorage.getItem('vortex_files');
 
-                <!-- Crachá Visual Renderizado em SVG -->
-                <div class="flex justify-center">
-                    <div id="badge-card" class="w-72 h-44 bg-zinc-950 border-4 border-yellow-500 rounded-lg p-3 shadow-2xl relative flex flex-col justify-between">
-                        <div class="flex justify-between items-center border-b border-yellow-600/50 pb-2">
-                            <span class="text-[10px] text-yellow-400 font-bold tracking-widest">PLAYTIME CO. SECURITY</span>
-                            <span class="w-3 h-3 rounded-full bg-red-600 animate-pulse"></span>
-                        </div>
-                        <div class="flex gap-3 items-center my-2">
-                            <!-- Avatar Silhueta SVG -->
-                            <svg class="w-14 h-14 bg-zinc-900 rounded border border-zinc-700" viewBox="0 0 100 100">
-                                <circle cx="50" cy="35" r="22" fill="#4b5563"/>
-                                <path d="M 15 90 C 15 60, 85 60, 85 90 Z" fill="#4b5563"/>
-                            </svg>
-                            <div>
-                                <h4 id="badge-name" class="text-sm font-bold text-white uppercase font-mono tracking-wider">SEU NOME</h4>
-                                <p id="badge-role" class="text-[10px] text-yellow-400 font-mono">Operador do GrabPack</p>
-                                <p class="text-[9px] text-gray-500 font-mono mt-1">ID: #8942-PTC</p>
-                            </div>
-                        </div>
-                        <div class="bg-red-950/80 border border-red-600 p-1 rounded text-center">
-                            <span class="text-[9px] text-red-300 font-bold tracking-widest uppercase">NÍVEL DE ACESSO: RESTRITO 3</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
+    const themes = [
+      { id: "", name: "Noite Estrelada (Oficial)" },
+      { id: "theme-aurora", name: "Aurora Cyberpunk" },
+      { id: "theme-day", name: "Modo Dia (Projetor)" }
+    ];
 
-        <!-- Seção 1: Apresentação da Empresa -->
-        <section class="grid md:grid-cols-2 gap-6">
-            <div class="bg-zinc-900/80 p-6 rounded-lg playtime-border-red flex flex-col justify-between">
-                <div>
-                    <h3 class="text-xl font-bold text-red-500 mb-3 flex items-center gap-2">
-                        <span>1.</span> Apresentação da Empresa
-                    </h3>
-                    <p class="text-sm text-gray-300 mb-4 leading-relaxed">
-                        Fundada por Elliot Ludwig em 1930, a Playtime Co. revolucionou a indústria com brinquedos vivos e interativos como Huggy Wuggy, Mommy Long Legs e Poppy. Nossa fábrica não é apenas um local de trabalho, é um ecossistema vivo autossustentável.
-                    </p>
-                </div>
-                <!-- SVG Ilustrativo da Fábrica -->
-                <div class="p-3 bg-black/60 rounded border border-zinc-800 flex justify-center">
-                    <svg class="w-full h-24" viewBox="0 0 400 100">
-                        <path d="M 20 90 L 20 40 L 60 60 L 60 40 L 100 60 L 100 30 L 180 30 L 180 90 Z" fill="#1e293b" stroke="#dc2626" stroke-width="2"/>
-                        <rect x="190" y="20" width="30" height="70" fill="#0f172a" stroke="#dc2626" stroke-width="2"/>
-                        <rect x="230" y="10" width="40" height="80" fill="#0f172a" stroke="#dc2626" stroke-width="2"/>
-                        <line x1="10" y1="90" x2="390" y2="90" stroke="#facc15" stroke-width="3"/>
-                        <text x="200" y="80" fill="#ef4444" font-family="'Share Tech Mono'" font-size="12" text-anchor="middle">SISTEMA FÁBRICA MAIN HUB</text>
-                    </svg>
-                </div>
-            </div>
+    const state = {
+      firewall: true,
+      duo: false,
+      activeGame: 1,
+      gameLoopId: null,
+      voice: false,
+      fontSize: 21,
+      themeIndex: 0,
+      slideStep: 0,
+      history: [],
+      historyIndex: -1,
+      notes: savedNotes || "Anotações salvas no Vortex OS:\n- Sistema leve controlado pelo terminal.\n- Zero propagandas pesadas atrasando o menu.",
+      files: savedFiles ? JSON.parse(savedFiles) : {
+        "apresentacao_vortex.txt": "Vortex OS: sistema operacional leve para PCs e notebooks, focado em controle por console, Quick-Duo e Quick-Resume.",
+        "config_firewall.sys": "FIREWALL=ATIVO\nBLOQUEIO_INVASAO=TRUE\nVARREDURA_AUTO=ON",
+        "diferenciais.md": "1. Quick-Duo (2º controle no Start)\n2. Quick-Resume (troca de jogo em 1s)\n3. Menu limpo sem anúncios"
+      }
+    };
 
-            <!-- Seção 2: Regras de Convivência -->
-            <div class="bg-zinc-900/80 p-6 rounded-lg playtime-border-blue flex flex-col justify-between">
-                <div>
-                    <h3 class="text-xl font-bold text-blue-400 mb-3 flex items-center gap-2">
-                        <span>2.</span> Regras de Convivência
-                    </h3>
-                    <ul class="text-sm text-gray-300 space-y-2 list-disc list-inside">
-                        <li>Nunca olhe diretamente para os protótipos em fase de testes.</li>
-                        <li>Trate seus colegas com respeito, especialmente se eles parecerem <span class="censored">[ANORMALMENTE PÁLIDOS E SEM EXPRESSÃO]</span>.</li>
-                        <li>Caso veja Huggy Wuggy fora do seu pedestal no saguão, <span class="censored">[NÃO CORRA. ELE SENTE A SUA RESPIRAÇÃO]</span>.</li>
-                        <li>Não alimente ou interaja com as criações fora das sessões autorizadas.</li>
-                    </ul>
-                </div>
-                <div class="mt-4 text-xs text-blue-400 italic">
-                    * Passe o mouse/toque nas faixas pretas para revelar dados confidenciais.
-                </div>
-            </div>
-        </section>
+    const availableCommands = [
+      "ajuda", "apresentar", "apps", "arquivos", "notas", "calc",
+      "navegador", "calendario", "loja", "duo", "resume", "snake",
+      "nave", "tetris", "desempenho", "scan", "firewall",
+      "acessibilidade", "tema", "limpar"
+    ];
 
-        <!-- FITAS VHS INTERATIVAS (RECURSO VISUAL) -->
-        <section class="bg-zinc-950 p-6 rounded-lg playtime-border-yellow">
-            <h3 class="text-xl font-bold text-yellow-400 mb-4 font-mono flex items-center gap-2">
-                <span>📼</span> FITAS CASSETE DE TREINAMENTO (VHS)
-            </h3>
-            <p class="text-xs text-gray-400 mb-4">Clique nas fitas de instrução para escutar e reproduzir as gravações oficiais de segurança.</p>
-            
-            <div class="grid md:grid-cols-2 gap-6">
-                <!-- Fita Azul (GrabPack) -->
-                <div onclick="playTape('blue')" class="cursor-pointer bg-zinc-900 hover:bg-zinc-800 p-4 rounded-lg border-2 border-blue-600 transition flex items-center gap-4">
-                    <svg class="w-20 h-16 shrink-0" viewBox="0 0 120 80">
-                        <rect x="5" y="5" width="110" height="70" rx="5" fill="#1e1e24" stroke="#2563eb" stroke-width="3"/>
-                        <rect x="20" y="20" width="80" height="25" fill="#000" rx="3"/>
-                        <circle cx="40" cy="32" r="8" fill="#2563eb"/>
-                        <circle cx="80" cy="32" r="8" fill="#2563eb"/>
-                        <rect x="25" y="52" width="70" height="15" fill="#3b82f6" rx="2"/>
-                        <text x="60" y="63" fill="#fff" font-size="8" font-family="'Share Tech Mono'" text-anchor="middle">TREINAMENTO GRABPACK</text>
-                    </svg>
-                    <div>
-                        <h4 class="text-blue-400 font-bold text-sm font-mono">FITA AZUL: OPERAÇÃO GRABPACK</h4>
-                        <p class="text-xs text-gray-400 mt-1">Aprenda a conectar os condutores elétricos e manusear as mãos estendidas.</p>
-                    </div>
-                </div>
+    const presentationSlides = [
+      "Slide 1 & 2 — VORTEX OS: Sistema operacional desenvolvido para computadores de mesa e notebooks, com controle completo direto pelo console.",
+      "Slide 3 — DIFERENCIAIS: Quick-Duo (reconhece o 2º controle na hora ao apertar Start), Quick-Resume (alterna entre jogos abertos em 1 segundo) e menu limpo sem propagandas.",
+      "Slide 4 & 5 — INTERFACE & APPS: Visual simples e direto com Navegador, Bloco de Notas, Gerenciador de Arquivos, Calculadora, Calendário e Loja de Apps.",
+      "Slide 6 — SEGURANÇA DIGITAL: Firewall ativado por comando, varredura automática contra vírus e bloqueio de acessos não autorizados.",
+      "Slide 7 — ACESSIBILIDADE: Leitor de tela compatível com o console, ajuste do tamanho da fonte, alto contraste e comandos simplificados.",
+      "Slide 8, 9 & 10 — DESEMPENHO, COMPATIBILIDADE E PÚBLICO: Consumo ultrabaixo de RAM (~320 MB) e bateria, compatível com periféricos e apps populares, gratuito para estudantes e gamers."
+    ];
 
-                <!-- Fita Vermelha (Iniciativa Bigger Bodies) -->
-                <div onclick="playTape('red')" class="cursor-pointer bg-zinc-900 hover:bg-zinc-800 p-4 rounded-lg border-2 border-red-600 transition flex items-center gap-4">
-                    <svg class="w-20 h-16 shrink-0" viewBox="0 0 120 80">
-                        <rect x="5" y="5" width="110" height="70" rx="5" fill="#1e1e24" stroke="#dc2626" stroke-width="3"/>
-                        <rect x="20" y="20" width="80" height="25" fill="#000" rx="3"/>
-                        <circle cx="40" cy="32" r="8" fill="#dc2626"/>
-                        <circle cx="80" cy="32" r="8" fill="#dc2626"/>
-                        <rect x="25" y="52" width="70" height="15" fill="#ef4444" rx="2"/>
-                        <text x="60" y="63" fill="#fff" font-size="8" font-family="'Share Tech Mono'" text-anchor="middle">PROTOCOLO DE EMERGÊNCIA</text>
-                    </svg>
-                    <div>
-                        <h4 class="text-red-400 font-bold text-sm font-mono">FITA VERMELHA: AVISO CONFIDENCIAL</h4>
-                        <p class="text-xs text-gray-400 mt-1">Instruções em caso de fuga de cobaias do Setor de Inovação.</p>
-                    </div>
-                </div>
-            </div>
-        </section>
+    const aiKnowledge = [
+      {
+        keys: ["o que e", "oq e", "sobre", "vortex", "sistema", "funciona"],
+        answer: "O Vortex OS é um sistema operacional leve criado para PCs e notebooks. Ele permite controlar toda a máquina diretamente pelo console, sem depender de interfaces gráficas pesadas."
+      },
+      {
+        keys: ["dispositivo", "roda", "celular", "pc", "notebook", "computador"],
+        answer: "A versão completa do Vortex OS roda em computadores de mesa e notebooks, garantindo resposta rápida e controle total pelo terminal."
+      },
+      {
+        keys: ["diferencial", "diferenciais", "vantagem", "melhor", "moderno"],
+        answer: "Os 3 diferenciais principais são: 1) Quick-Duo (reconhece o 2º controle na hora ao apertar Start); 2) Quick-Resume (alterna entre jogos abertos em 1 segundo); 3) Menu limpo sem propagandas."
+      },
+      {
+        keys: ["quick duo", "quick-duo", "controle", "start", "dois jogadores"],
+        answer: "O Quick-Duo detecta automaticamente um segundo controle assim que o botão START é pressionado — inclusive suporta controles USB/Bluetooth conectados ao navegador!"
+      },
+      {
+        keys: ["quick resume", "quick-resume", "jogo", "jogos", "alternar", "trocar", "tetris", "cobrinha", "nave"],
+        answer: "O Quick-Resume mantém os jogos suspensos na memória (Snake, Nave vs Asteroides e Tetris) e permite trocar entre eles em 1 segundo sem perder o progresso!"
+      },
+      {
+        keys: ["app", "apps", "aplicativo", "aplicativos", "programa", "programas"],
+        answer: "Ele já vem com Navegador, Bloco de Notas, Gerenciador de Arquivos, Calculadora, Calendário e Loja de Aplicativos — todos acessíveis por comandos ou pelo menu."
+      },
+      {
+        keys: ["seguranca", "virus", "antivirus", "firewall", "invasao", "protecao"],
+        answer: "Conta com Firewall configurável por comando, varredura automática contra vírus pelo terminal e bloqueio de acessos não autorizados."
+      },
+      {
+        keys: ["acessibilidade", "acessivel", "fonte", "leitor", "deficiencia", "cego"],
+        answer: "Inclui leitor de tela por voz compatível com o console, ajuste do tamanho da fonte, modo de alto contraste e comandos simplificados."
+      },
+      {
+        keys: ["desempenho", "ram", "bateria", "energia", "rapido", "leve", "windows"],
+        answer: "Por não carregar camadas gráficas pesadas, o Vortex OS usa cerca de 320 MB de RAM e economiza muita bateria."
+      },
+      {
+        keys: ["preco", "pago", "gratis", "gratuito", "assinatura", "publico", "quem usa", "custa"],
+        answer: "O Vortex OS é 100% gratuito e voltado para estudantes, gamers e usuários que buscam velocidade e simplicidade sem propagandas."
+      },
+      {
+        keys: ["compatibilidade", "compativel", "teclado", "mouse", "periferico"],
+        answer: "Funciona sem erros com teclados, mouses, controles USB/Bluetooth e os principais programas e utilitários do dia a dia."
+      }
+    ];
 
-        <!-- Seção 3 & 4: Horários e Documentos -->
-        <section class="grid md:grid-cols-2 gap-6">
-            <!-- Horários e Frequência -->
-            <div class="bg-zinc-900/80 p-6 rounded-lg border-2 border-zinc-700 hover:border-yellow-500 transition">
-                <h3 class="text-xl font-bold text-yellow-400 mb-3">3. Horários e Frequência</h3>
-                <p class="text-sm text-gray-300 leading-relaxed mb-3">
-                    O turno noturno começa impreterivelmente às 22:00 e encerra-se às 06:00. O registro de ponto é feito via bio-scanner na entrada do Setor de Processamento.
-                </p>
-                <div class="bg-black p-3 rounded text-xs font-mono text-red-400 border border-red-900/50">
-                    ⚠️ Atrasos de mais de 10 minutos resultarão em transferência imediata para a <span class="censored">[ÁREA DE TESTES DE INOVAÇÃO HUMANITÁRIA]</span>.
-                </div>
-            </div>
+    function normalize(str) {
+      return str
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[?!.,]/g, "")
+        .trim();
+    }
 
-            <!-- Cuidados com Documentos -->
-            <div class="bg-zinc-900/80 p-6 rounded-lg border-2 border-zinc-700 hover:border-red-500 transition">
-                <h3 class="text-xl font-bold text-red-400 mb-3">4. Cuidados com Documentos e Informações</h3>
-                <p class="text-sm text-gray-300 leading-relaxed mb-3">
-                    Todos os relatórios biológicos da "Iniciativa Bigger Bodies" e as fitas VHS (azuis, vermelhas e pretas) contêm segredos industriais estritamente sigilosos.
-                </p>
-                <p class="text-xs text-gray-400">
-                    A remoção de qualquer fita cassete das instalações é punível com o cancelamento imediato de sua ficha de vida.
-                </p>
-            </div>
-        </section>
+    function speak(text) {
+      if (!state.voice || !('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'pt-BR';
+      window.speechSynthesis.speak(u);
+    }
 
-        <!-- Seção 5 & 6: Segurança e Comunicação -->
-        <section class="grid md:grid-cols-2 gap-6">
-            <!-- Normas de Segurança -->
-            <div class="bg-zinc-900/80 p-6 rounded-lg border-2 border-zinc-700 hover:border-blue-500 transition">
-                <h3 class="text-xl font-bold text-blue-400 mb-3">5. Normas Básicas de Segurança</h3>
-                <ul class="text-sm text-gray-300 space-y-2">
-                    <li class="flex items-start gap-2">
-                        <span class="text-blue-500 font-bold">►</span> Opere o <strong>GrabPack</strong> somente com as duas mãos encaixadas e travadas.
-                    </li>
-                    <li class="flex items-start gap-2">
-                        <span class="text-blue-500 font-bold">►</span> Mantenha distância de cabos energizados expostos nos corredores escuros.
-                    </li>
-                    <li class="flex items-start gap-2">
-                        <span class="text-blue-500 font-bold">►</span> Salas com portas marcadas pela flor vermelha são <span class="text-red-500 font-bold">PROIBIDAS</span>.
-                    </li>
-                </ul>
-            </div>
+    function log(text, type = 'msg-sys') {
+      const div = document.createElement('div');
+      div.className = type;
+      div.textContent = text;
+      output.appendChild(div);
+      output.scrollTop = output.scrollHeight;
+      speak(text);
+    }
 
-            <!-- Comunicação com a Equipe -->
-            <div class="bg-zinc-900/80 p-6 rounded-lg border-2 border-zinc-700 hover:border-yellow-500 transition">
-                <h3 class="text-xl font-bold text-yellow-400 mb-3">6. Comunicação com a Equipe</h3>
-                <p class="text-sm text-gray-300 leading-relaxed mb-3">
-                    A comunicação interna é feita apenas via rádio-interfone de canal fechado da central.
-                </p>
-                <div class="p-3 bg-zinc-950 rounded border border-yellow-600/40 text-xs text-yellow-200">
-                    Caso escute sussurros na frequência de rádio ou a voz da boneca Poppy nos alto-falantes, tranque as portas hidráulicas e aguarde o amanhecer.
-                </div>
-            </div>
-        </section>
+    function cycleTheme() {
+      document.body.classList.remove("theme-aurora", "theme-day");
+      state.themeIndex = (state.themeIndex + 1) % themes.length;
+      const chosen = themes[state.themeIndex];
+      if (chosen.id) document.body.classList.add(chosen.id);
+      log(`🎨 Tema alterado para: ${chosen.name}`, 'msg-ok');
+    }
 
-        <!-- SEÇÃO CFTV: MONITOR DE CÂMERAS DE SEGURANÇA (CANVAS DINÂMICO) -->
-        <section class="bg-black p-6 rounded-lg playtime-border-red">
-            <h3 class="text-xl font-bold text-red-500 mb-3 font-mono flex items-center justify-between">
-                <span>📹 MONITORAMENTO CFTV EM TEMPO REAL</span>
-                <span class="text-xs text-green-500 animate-pulse">● SINAL AO VIVO</span>
-            </h3>
-            
-            <div class="grid md:grid-cols-4 gap-4">
-                <!-- Seletor de Câmeras -->
-                <div class="space-y-2 flex flex-col justify-center">
-                    <button onclick="switchCamera(1)" id="btn-cam-1" class="w-full bg-zinc-800 hover:bg-zinc-700 text-yellow-400 p-2 rounded text-xs font-mono border-l-4 border-yellow-500 text-left">
-                        CAM 01: SAGUÃO PRINCIPAL
-                    </button>
-                    <button onclick="switchCamera(2)" id="btn-cam-2" class="w-full bg-zinc-900 hover:bg-zinc-700 text-gray-400 p-2 rounded text-xs font-mono border-l-4 border-transparent text-left">
-                        CAM 02: DUTOS DE AR
-                    </button>
-                    <button onclick="switchCamera(3)" id="btn-cam-3" class="w-full bg-zinc-900 hover:bg-zinc-700 text-gray-400 p-2 rounded text-xs font-mono border-l-4 border-transparent text-left">
-                        CAM 03: SALA DA POPPY
-                    </button>
-                </div>
+    function runBoot() {
+      const bootScreen = document.getElementById('bootScreen');
+      const bootLog = document.getElementById('bootLog');
+      const bootBar = document.getElementById('bootBar');
+      const steps = [
+        { p: 25, t: "[OK] Inicializando Kernel Vortex Leve (320 MB RAM)..." },
+        { p: 55, t: "[OK] Montando sistema de arquivos e terminal..." },
+        { p: 80, t: "[OK] Ativando Firewall e módulos Quick-Duo / Quick-Resume..." },
+        { p: 100, t: "[OK] Vortex AI pronta. Bem-vindo ao Vortex OS!" }
+      ];
 
-                <!-- Screen do Canvas -->
-                <div class="md:col-span-3 h-64 bg-zinc-950 rounded border-2 border-zinc-800 relative overflow-hidden">
-                    <canvas id="cftvCanvas" class="w-full h-full block"></canvas>
-                    <div class="absolute top-3 left-3 text-red-500 text-xs font-mono bg-black/70 px-2 py-1 rounded border border-red-900" id="cam-title">
-                        CAM 01 - SAGUÃO PRINCIPAL
-                    </div>
-                </div>
-            </div>
-        </section>
+      steps.forEach((step, idx) => {
+        setTimeout(() => {
+          bootLog.innerHTML += step.t + "<br>";
+          bootBar.style.width = step.p + "%";
+        }, idx * 450);
+      });
 
-        <!-- Seção 7: Cinco Atitudes Esperadas -->
-        <section class="bg-zinc-950 p-6 rounded-lg playtime-border-yellow">
-            <h3 class="text-2xl font-bold text-yellow-400 mb-6 text-center tracking-wider font-mono">
-                7. As 5 Atitudes Esperadas de um Bom Profissional
-            </h3>
-            <div class="grid sm:grid-cols-2 lg:grid-cols-5 gap-4">
-                <div class="bg-zinc-900 p-4 rounded text-center border border-zinc-800 hover:border-red-500 transition">
-                    <div class="text-2xl mb-2">👁️</div>
-                    <h4 class="font-bold text-red-400 text-sm mb-1">1. Vigilância</h4>
-                    <p class="text-xs text-gray-400">Esteja atento às sombras e aos movimentos nas tubulações.</p>
-                </div>
-                <div class="bg-zinc-900 p-4 rounded text-center border border-zinc-800 hover:border-blue-500 transition">
-                    <div class="text-2xl mb-2">🤫</div>
-                    <h4 class="font-bold text-blue-400 text-sm mb-1">2. Discrição</h4>
-                    <p class="text-xs text-gray-400">O que você presenciar na fábrica, morre com você.</p>
-                </div>
-                <div class="bg-zinc-900 p-4 rounded text-center border border-zinc-800 hover:border-yellow-500 transition">
-                    <div class="text-2xl mb-2">⚡</div>
-                    <h4 class="font-bold text-yellow-400 text-sm mb-1">3. Agilidade</h4>
-                    <p class="text-xs text-gray-400">Maneje as mãos do GrabPack com extrema precisão.</p>
-                </div>
-                <div class="bg-zinc-900 p-4 rounded text-center border border-zinc-800 hover:border-red-500 transition">
-                    <div class="text-2xl mb-2">🤝</div>
-                    <h4 class="font-bold text-red-400 text-sm mb-1">4. Obediência</h4>
-                    <p class="text-xs text-gray-400">Nunca questione as ordens diretas do Setor de Inovação.</p>
-                </div>
-                <div class="bg-zinc-900 p-4 rounded text-center border border-zinc-800 hover:border-blue-500 transition">
-                    <div class="text-2xl mb-2">🏃</div>
-                    <h4 class="font-bold text-blue-400 text-sm mb-1">5. Sobrevivência</h4>
-                    <p class="text-xs text-gray-400">Saiba a hora exata de abandonar o posto e correr.</p>
-                </div>
-            </div>
-        </section>
+      setTimeout(() => {
+        bootScreen.classList.add('hidden');
+        cmdInput.focus();
+        log("VORTEX OS v1.0 — Sistema inicializado com sucesso.", 'msg-ok');
+        log("Dica: Clique em '⚡ Quick-Resume' para testar Snake, Nave vs Asteroides e Tetris, ou pergunte algo para a Vortex AI!\n", 'msg-sys');
+      }, 2100);
+    }
 
-        <!-- MINI JOGO: TESTE DE REFLEXOS E SOBREVIVÊNCIA COM GRABPACK -->
-        <section class="bg-black p-6 rounded-lg border-4 border-red-600 shadow-2xl relative overflow-hidden">
-            <div class="text-center mb-4">
-                <span class="bg-red-600 text-black px-3 py-1 font-bold text-xs uppercase rounded font-mono">
-                    MÓDULO PRÁTICO DE SEGURANÇA
-                </span>
-                <h3 class="text-3xl font-extrabold text-white mt-2 font-mono glitch-text">
-                    DESAFIO GRABPACK: CAÇA AOS BRINQUEDOS
-                </h3>
-                <p class="text-sm text-gray-400">
-                    Use a <span class="text-blue-500 font-bold">Mão Azul (Clique Esquerdo)</span> e a <span class="text-red-500 font-bold">Mão Vermelha (Clique Direito ou Botão)</span> para capturar os brinquedos seguros antes que o tempo acabe. <br>
-                    <span class="text-red-500 font-bold">⚠️ CUIDADO:</span> NÃO atire no Huggy Wuggy ou em alvos amaldiçoados!
-                </p>
-            </div>
+    function askVortexAI(question) {
+      const clean = normalize(question);
+      let bestMatch = null;
+      let bestScore = 0;
 
-            <!-- Painel do Jogo -->
-            <div class="flex justify-between items-center bg-zinc-900 p-3 rounded mb-4 font-mono text-sm border border-zinc-800">
-                <div id="game-status" class="text-yellow-400 font-bold">Status: AGUARDANDO INÍCIO</div>
-                <div id="game-timer" class="text-red-500 font-bold text-lg">Tempo: 20s</div>
-                <div id="game-score" class="text-blue-400 font-bold text-lg">Pontos: 0 / 10</div>
-            </div>
-
-            <!-- Container do Canvas do Jogo -->
-            <div id="game-container" class="w-full h-[380px] rounded relative overflow-hidden bg-zinc-950 border-2 border-zinc-800 cursor-crosshair">
-                <canvas id="gameCanvas" class="w-full h-full block"></canvas>
-                
-                <!-- Overlay de Tela Inicial / Menu -->
-                <div id="game-overlay" class="absolute inset-0 bg-black/90 flex flex-col items-center justify-center p-6 text-center z-20">
-                    <h4 id="overlay-title" class="text-3xl font-bold text-yellow-400 mb-2 font-mono">TESTE DE HABILIDADE GRABPACK</h4>
-                    <p id="overlay-desc" class="text-sm text-gray-300 mb-6 max-w-md">
-                        Acerte 10 alvos seguros (Brinquedos Azuis/Vermelhos) em menos de 20 segundos. Evite os alvos perigosos!
-                    </p>
-                    <button onclick="startGame()" class="bg-red-600 hover:bg-red-700 text-white font-bold py-3 px-8 rounded-lg shadow-lg transform hover:scale-105 transition font-mono border-2 border-yellow-400">
-                        ⚡ INICIAR TESTE PRÁTICO
-                    </button>
-                </div>
-
-                <!-- JUMPSCARE TELA CHEIA HUGGY WUGGY (SVG EMBEDDED) -->
-                <div id="jumpscare-overlay" class="hidden absolute inset-0 bg-black z-50 flex flex-col items-center justify-center overflow-hidden jumpscare-shake">
-                    <div class="w-full h-full relative flex items-center justify-center">
-                        <svg viewBox="0 0 500 500" class="w-full h-full max-w-xl max-h-xl filter drop-shadow-[0_0_35px_rgba(255,0,0,0.9)] animate-pulse">
-                            <path d="M 100 80 Q 250 -20 400 80 Q 480 250 400 420 Q 250 480 100 420 Q 20 250 100 80 Z" fill="#0b1b4f" stroke="#1d3f9e" stroke-width="8"/>
-                            <ellipse cx="180" cy="180" rx="45" ry="55" fill="#facc15" stroke="#000" stroke-width="4"/>
-                            <ellipse cx="320" cy="180" rx="45" ry="55" fill="#facc15" stroke="#000" stroke-width="4"/>
-                            <circle cx="180" cy="180" r="18" fill="#dc2626"/>
-                            <circle cx="320" cy="180" r="18" fill="#dc2626"/>
-                            <path d="M 130 280 Q 250 440 370 280 Q 250 240 130 280 Z" fill="#450a0a" stroke="#b91c1c" stroke-width="6"/>
-                            <!-- Dentes -->
-                            <polygon points="150,280 165,310 180,280" fill="#fff"/>
-                            <polygon points="180,280 195,315 210,280" fill="#fff"/>
-                            <polygon points="210,280 225,320 240,280" fill="#fff"/>
-                            <polygon points="240,280 255,325 270,280" fill="#fff"/>
-                            <polygon points="270,280 285,320 300,280" fill="#fff"/>
-                            <polygon points="300,280 315,315 330,280" fill="#fff"/>
-                        </svg>
-
-                        <div class="absolute inset-0 flex flex-col items-center justify-center bg-red-950/40">
-                            <h1 class="text-5xl md:text-7xl font-black text-red-600 tracking-widest font-mono glitch-text uppercase mb-4" style="font-family: 'Creepster', cursive;">
-                                VOCÊ FOI DEMITIDO!
-                            </h1>
-                            <p class="text-yellow-400 font-mono text-lg bg-black/90 px-6 py-2 border-2 border-red-600 rounded">
-                                HUGGY WUGGY TE PEGOU NA ESCURIDÃO DA FÁBRICA
-                            </p>
-                            <button onclick="resetGameFromJumpscare()" class="mt-8 bg-red-600 hover:bg-red-700 text-white font-extrabold py-3 px-8 rounded-lg border-2 border-yellow-400 text-lg font-mono shadow-2xl transition">
-                                🔄 TENTAR NOVAMENTE
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Seleção de Mão / Controles -->
-            <div class="mt-4 flex flex-wrap justify-between items-center gap-4">
-                <div class="flex gap-3">
-                    <button onclick="setActiveHand('blue')" id="btn-hand-blue" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-5 rounded-lg border-2 border-blue-300 transition text-sm font-mono shadow-lg">
-                        🖐️ Mão Azul (Botão Esquerdo)
-                    </button>
-                    <button onclick="setActiveHand('red')" id="btn-hand-red" class="bg-zinc-800 hover:bg-red-700 text-white font-bold py-2 px-5 rounded-lg border-2 border-red-500 transition opacity-50 text-sm font-mono">
-                        🖐️ Mão Vermelha (Botão Direito)
-                    </button>
-                </div>
-                <div class="text-xs text-gray-400 font-mono">
-                    💡 <span class="text-yellow-400">Dica:</span> Alvos azuis usam a Mão Azul, alvos vermelhos a Mão Vermelha!
-                </div>
-            </div>
-        </section>
-
-    </main>
-
-    <footer class="bg-black text-center py-6 border-t border-zinc-800 text-xs text-gray-600 font-mono">
-        <p>© 1995 PLAYTIME CO. TODOS OS DIREITOS RESERVADOS.</p>
-        <p class="mt-1 text-red-900">Se você encontrou este manual... ELES JÁ SABEM ONDE VOCÊ ESTÁ.</p>
-    </footer>
-
-    <!-- LÓGICA E SINTETIZADOR NATIVO EM JAVASCRIPT (WEB AUDIO API) -->
-    <script>
-        // --- SINTETIZADOR DE ÁUDIO NATIVO (WEB AUDIO API PURA) ---
-        let audioCtx = null;
-        let isAmbiencePlaying = false;
-        let ambienceOsc = null;
-        let ambienceGain = null;
-
-        function getAudioContext() {
-            if (!audioCtx) {
-                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-            }
-            if (audioCtx.state === 'suspended') {
-                audioCtx.resume();
-            }
-            return audioCtx;
-        }
-
-        function toggleAmbience() {
-            const ctx = getAudioContext();
-            const btn = document.getElementById('btn-audio');
-
-            if (isAmbiencePlaying) {
-                if (ambienceOsc) {
-                    try { ambienceOsc.stop(); } catch(e){}
-                }
-                isAmbiencePlaying = false;
-                btn.innerText = "🎵 TRILHA SONORA: OFF";
-                btn.classList.remove("bg-yellow-500", "text-black");
-            } else {
-                isAmbiencePlaying = true;
-                btn.innerText = "🎵 TRILHA SONORA: ON";
-                btn.classList.add("bg-yellow-500", "text-black");
-                startAmbientSynth();
-            }
-        }
-
-        // Sintetizador Drone/Industrial de Terror
-        function startAmbientSynth() {
-            if (!isAmbiencePlaying) return;
-            const ctx = getAudioContext();
-
-            ambienceOsc = ctx.createOscillator();
-            const subOsc = ctx.createOscillator();
-            ambienceGain = ctx.createGain();
-
-            ambienceOsc.type = 'sawtooth';
-            ambienceOsc.frequency.setValueAtTime(55, ctx.currentTime); // Tom A1 grave
-
-            subOsc.type = 'sine';
-            subOsc.frequency.setValueAtTime(27.5, ctx.currentTime); // Sub-bass
-
-            // LFO para oscilação sombria de volume
-            const lfo = ctx.createOscillator();
-            const lfoGain = ctx.createGain();
-            lfo.frequency.setValueAtTime(0.2, ctx.currentTime);
-            lfoGain.gain.setValueAtTime(0.05, ctx.currentTime);
-
-            lfo.connect(lfoGain);
-            lfoGain.connect(ambienceGain.gain);
-
-            ambienceGain.gain.setValueAtTime(0.08, ctx.currentTime);
-
-            ambienceOsc.connect(ambienceGain);
-            subOsc.connect(ambienceGain);
-            ambienceGain.connect(ctx.destination);
-
-            ambienceOsc.start();
-            subOsc.start();
-            lfo.start();
-        }
-
-        function playSoundEffect(type) {
-            const ctx = getAudioContext();
-            const osc = ctx.createOscillator();
-            const gain = ctx.createGain();
-            osc.connect(gain);
-            gain.connect(ctx.destination);
-
-            if (type === 'click') {
-                osc.type = 'sine';
-                osc.frequency.setValueAtTime(800, ctx.currentTime);
-                gain.gain.setValueAtTime(0.1, ctx.currentTime);
-                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.05);
-                osc.start();
-                osc.stop(ctx.currentTime + 0.05);
-            } else if (type === 'shoot_blue') {
-                osc.type = 'square';
-                osc.frequency.setValueAtTime(300, ctx.currentTime);
-                osc.frequency.exponentialRampToValueAtTime(800, ctx.currentTime + 0.15);
-                gain.gain.setValueAtTime(0.15, ctx.currentTime);
-                gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.15);
-                osc.start();
-                osc.stop(ctx.currentTime + 0.15);
-            } else if (type === 'shoot_red') {
-                osc.type = 'sawtooth';
-                osc.frequency.setValueAtTime(500, ctx.currentTime);
-                osc.frequency.exponentialRampToValueAtTime(150, ctx.currentTime + 0.2);
-                gain.gain.setValueAtTime(0.2, ctx.currentTime);
-                gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.2);
-                osc.start();
-                osc.stop(ctx.currentTime + 0.2);
-            } else if (type === 'alarm') {
-                osc.type = 'sawtooth';
-                osc.frequency.setValueAtTime(900, ctx.currentTime);
-                osc.frequency.linearRampToValueAtTime(400, ctx.currentTime + 0.4);
-                gain.gain.setValueAtTime(0.25, ctx.currentTime);
-                gain.gain.linearRampToValueAtTime(0.01, ctx.currentTime + 0.4);
-                osc.start();
-                osc.stop(ctx.currentTime + 0.4);
-            } else if (type === 'jumpscare') {
-                // Som Sintético de Impacto/Grito de Terror
-                osc.type = 'sawtooth';
-                osc.frequency.setValueAtTime(120, ctx.currentTime);
-                osc.frequency.exponentialRampToValueAtTime(40, ctx.currentTime + 0.8);
-                gain.gain.setValueAtTime(0.5, ctx.currentTime);
-                gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.8);
-                osc.start();
-                osc.stop(ctx.currentTime + 0.8);
-            }
-        }
-
-        function toggleEmergencyAlarm() {
-            playSoundEffect('alarm');
-            triggerGlitchEffect();
-        }
-
-        function playTape(type) {
-            playSoundEffect(type === 'blue' ? 'shoot_blue' : 'shoot_red');
-            alert(type === 'blue' ? 
-                "📼 [FITA AZUL]: 'Para operar o GrabPack, dispare as mãos condutoras em painéis elétricos para transferir energia entre os conectores.'" : 
-                "📼 [FITA VERMELHA]: 'ATENÇÃO: Em caso de falha de contenção dos corpos maiores, evacue o setor imediatamente.'"
-            );
-        }
-
-        // --- GERADOR DE CRACHÁ DINÂMICO ---
-        function updateBadge() {
-            const nameInput = document.getElementById('badge-name-input').value;
-            const roleInput = document.getElementById('badge-role-input').value;
-            
-            document.getElementById('badge-name').innerText = nameInput.trim() !== "" ? nameInput : "SEU NOME";
-            document.getElementById('badge-role').innerText = roleInput;
-        }
-
-        // --- MODOS DE LANTERNA (ILUMINAÇÃO) ---
-        let flashlightMode = 0; // 0: Foco, 1: Luz Total, 2: Escuridão
-        const flashlightOverlay = document.getElementById('flashlight-overlay');
-
-        function cycleFlashlightMode() {
-            flashlightMode = (flashlightMode + 1) % 3;
-            const btn = document.getElementById('btn-flashlight');
-            
-            if (flashlightMode === 0) {
-                btn.innerText = "🔦 LANTERNA: FOCO";
-                flashlightOverlay.style.background = "radial-gradient(circle 250px at var(--mouse-x, 50%) var(--mouse-y, 50%), transparent 0%, rgba(0,0,0,0.85) 100%)";
-            } else if (flashlightMode === 1) {
-                btn.innerText = "💡 LUZES: ACESAS";
-                flashlightOverlay.style.background = "none";
-            } else {
-                btn.innerText = "🌑 ESCURIDÃO TOTAL";
-                flashlightOverlay.style.background = "rgba(0,0,0,0.7)";
-            }
-            playSoundEffect('click');
-        }
-
-        document.addEventListener('mousemove', (e) => {
-            if (flashlightMode === 0) {
-                flashlightOverlay.style.setProperty('--mouse-x', e.clientX + 'px');
-                flashlightOverlay.style.setProperty('--mouse-y', e.clientY + 'px');
-            }
-        });
-        // Inicializar Lanterna
-        cycleFlashlightMode();
-
-        // --- EFEITO VISUAL VHS GLITCH ---
-        function triggerGlitchEffect() {
-            playSoundEffect('click');
-            document.body.style.filter = "invert(1) hue-rotate(180deg)";
-            setTimeout(() => {
-                document.body.style.filter = "none";
-            }, 200);
-        }
-
-        // --- CÂMERAS CFTV EM CANVAS ---
-        const cftvCanvas = document.getElementById('cftvCanvas');
-        const cftvCtx = cftvCanvas.getContext('2d');
-        let currentCam = 1;
-
-        function resizeCftv() {
-            cftvCanvas.width = cftvCanvas.parentElement.clientWidth;
-            cftvCanvas.height = cftvCanvas.parentElement.clientHeight;
-        }
-        window.addEventListener('resize', resizeCftv);
-        resizeCftv();
-
-        function switchCamera(camNum) {
-            currentCam = camNum;
-            playSoundEffect('click');
-
-            // Atualizar botões
-            for (let i = 1; i <= 3; i++) {
-                const btn = document.getElementById(`btn-cam-${i}`);
-                if (i === camNum) {
-                    btn.className = "w-full bg-zinc-800 hover:bg-zinc-700 text-yellow-400 p-2 rounded text-xs font-mono border-l-4 border-yellow-500 text-left";
-                } else {
-                    btn.className = "w-full bg-zinc-900 hover:bg-zinc-700 text-gray-400 p-2 rounded text-xs font-mono border-l-4 border-transparent text-left";
-                }
-            }
-
-            const titles = {
-                1: "CAM 01 - SAGUÃO PRINCIPAL",
-                2: "CAM 02 - DUTOS DE VENTILAÇÃO",
-                3: "CAM 03 - SALA DA BONECA POPPY"
-            };
-            document.getElementById('cam-title').innerText = titles[camNum];
-        }
-
-        function renderCftv() {
-            cftvCtx.fillStyle = '#050505';
-            cftvCtx.fillRect(0, 0, cftvCanvas.width, cftvCanvas.height);
-
-            // Desenhar Cenas Simples no Canvas
-            if (currentCam === 1) {
-                // Saguão Principal: Pedestal do Huggy Wuggy
-                cftvCtx.fillStyle = '#1e293b';
-                cftvCtx.fillRect(cftvCanvas.width / 2 - 40, cftvCanvas.height - 60, 80, 40);
-                cftvCtx.fillStyle = '#334155';
-                cftvCtx.fillText("PEDESTAL VAZIO", cftvCanvas.width / 2 - 40, cftvCanvas.height - 70);
-            } else if (currentCam === 2) {
-                // Dutos de Ventilação
-                cftvCtx.strokeStyle = '#334155';
-                cftvCtx.lineWidth = 4;
-                cftvCtx.strokeRect(30, 30, cftvCanvas.width - 60, cftvCanvas.height - 60);
-                // Olhos vermelhos no duto
-                cftvCtx.fillStyle = '#ef4444';
-                cftvCtx.beginPath();
-                cftvCtx.arc(cftvCanvas.width / 2 - 15, cftvCanvas.height / 2, 4, 0, Math.PI * 2);
-                cftvCtx.arc(cftvCanvas.width / 2 + 15, cftvCanvas.height / 2, 4, 0, Math.PI * 2);
-                cftvCtx.fill();
-            } else {
-                // Sala da Poppy
-                cftvCtx.strokeStyle = '#dc2626';
-                cftvCtx.strokeRect(cftvCanvas.width / 2 - 30, cftvCanvas.height / 2 - 40, 60, 80);
-                cftvCtx.fillStyle = '#facc15';
-                cftvCtx.font = "10px font-mono";
-                cftvCtx.fillText("CAIXA DE VIDRO", cftvCanvas.width / 2 - 35, cftvCanvas.height / 2 + 55);
-            }
-
-            // Efeito de Estática de TV (Ruído Randon)
-            const imgData = cftvCtx.getImageData(0, 0, cftvCanvas.width, cftvCanvas.height);
-            for (let i = 0; i < imgData.data.length; i += 4) {
-                if (Math.random() < 0.2) {
-                    const noise = Math.random() * 255;
-                    imgData.data[i] = noise;
-                    imgData.data[i+1] = noise;
-                    imgData.data[i+2] = noise;
-                }
-            }
-            cftvCtx.putImageData(imgData, 0, 0);
-
-            requestAnimationFrame(renderCftv);
-        }
-        renderCftv();
-
-        // --- LÓGICA DO MINI JOGO DO GRABPACK ---
-        const canvas = document.getElementById('gameCanvas');
-        const ctx = canvas.getContext('2d');
-        
-        let gameActive = false;
-        let activeHand = 'blue';
+      for (const item of aiKnowledge) {
         let score = 0;
-        const targetScore = 10;
-        let timeLeft = 20;
-        let timerInterval = null;
-        let targets = [];
-        let grabRopes = [];
-
-        function resizeCanvas() {
-            canvas.width = canvas.parentElement.clientWidth;
-            canvas.height = canvas.parentElement.clientHeight;
+        for (const k of item.keys) {
+          if (clean.includes(k)) score++;
         }
-        window.addEventListener('resize', resizeCanvas);
-        resizeCanvas();
-
-        function setActiveHand(hand) {
-            activeHand = hand;
-            const btnBlue = document.getElementById('btn-hand-blue');
-            const btnRed = document.getElementById('btn-hand-red');
-
-            if (hand === 'blue') {
-                btnBlue.classList.remove('opacity-50', 'bg-zinc-800');
-                btnBlue.classList.add('bg-blue-600');
-                btnRed.classList.add('opacity-50', 'bg-zinc-800');
-                btnRed.classList.remove('bg-red-600');
-            } else {
-                btnRed.classList.remove('opacity-50', 'bg-zinc-800');
-                btnRed.classList.add('bg-red-600');
-                btnBlue.classList.add('opacity-50', 'bg-zinc-800');
-                btnBlue.classList.remove('bg-blue-600');
-            }
-            playSoundEffect('click');
+        if (score > bestScore) {
+          bestScore = score;
+          bestMatch = item;
         }
+      }
 
-        function startGame() {
-            resizeCanvas();
-            gameActive = true;
-            score = 0;
-            timeLeft = 20;
-            targets = [];
-            grabRopes = [];
+      if (bestMatch) {
+        log(`🤖 Vortex AI: ${bestMatch.answer}`, 'msg-ai');
+      } else {
+        log(`🤖 Vortex AI: Posso explicar como o Vortex OS funciona, seus diferenciais (Quick-Duo e Quick-Resume), segurança, acessibilidade, desempenho ou público-alvo.`, 'msg-ai');
+      }
+    }
 
-            document.getElementById('game-overlay').classList.add('hidden');
-            document.getElementById('jumpscare-overlay').classList.add('hidden');
-            document.getElementById('game-status').innerText = "Status: CAPTURE OS BRINQUEDOS!";
-            document.getElementById('game-score').innerText = `Pontos: ${score} / ${targetScore}`;
-            document.getElementById('game-timer').innerText = `Tempo: ${timeLeft}s`;
+    function openDrawer(title, html) {
+      stopGameLoop();
+      drawerTitle.textContent = title;
+      drawerBody.innerHTML = html;
+      appDrawer.classList.add('open');
+    }
 
-            if (timerInterval) clearInterval(timerInterval);
-            timerInterval = setInterval(() => {
-                timeLeft--;
-                document.getElementById('game-timer').innerText = `Tempo: ${timeLeft}s`;
+    function closeDrawer() {
+      stopGameLoop();
+      appDrawer.classList.remove('open');
+    }
 
-                if (timeLeft <= 0) {
-                    if (score >= targetScore) {
-                        endGame(true);
-                    } else {
-                        triggerJumpscare();
-                    }
-                }
-            }, 1000);
+    function openAiMenu() {
+      openDrawer("🤖 Vortex AI — Perguntas Prontas para o Público", `
+        <div style="display:flex; flex-wrap:wrap; gap:8px;">
+          <button class="dock-btn ai-btn" onclick="execute('O que é o Vortex OS?')">O que é o Vortex OS?</button>
+          <button class="dock-btn ai-btn" onclick="execute('Quais são os diferenciais?')">Diferenciais do Sistema</button>
+          <button class="dock-btn ai-btn" onclick="execute('Como funciona o Quick-Resume?')">Como funciona o Quick-Resume?</button>
+          <button class="dock-btn ai-btn" onclick="execute('Como funciona o Quick-Duo?')">Como funciona o Quick-Duo?</button>
+          <button class="dock-btn ai-btn" onclick="execute('Como funciona a segurança?')">Segurança Digital</button>
+          <button class="dock-btn ai-btn" onclick="execute('Quais recursos de acessibilidade existem?')">Acessibilidade</button>
+          <button class="dock-btn ai-btn" onclick="execute('Qual o consumo de RAM e bateria?')">Desempenho e Bateria</button>
+          <button class="dock-btn ai-btn" onclick="execute('É gratuito e para quem é?')">Preço e Público-Alvo</button>
+        </div>
+      `);
+    }
 
-            spawnTargets();
-            requestAnimationFrame(gameLoop);
+    // =========================================================
+    // SISTEMA DE 3 JOGOS COMPLETOS NO QUICK-RESUME
+    // =========================================================
+    const TETRIS_SHAPES = [
+      { color: "#64dfdf", matrix: [[1, 1, 1, 1]] },
+      { color: "#ffd166", matrix: [[1, 1], [1, 1]] },
+      { color: "#d0a2ff", matrix: [[0, 1, 0], [1, 1, 1]] },
+      { color: "#5ef29c", matrix: [[0, 1, 1], [1, 1, 0]] },
+      { color: "#ff8fab", matrix: [[1, 1, 0], [0, 1, 1]] },
+      { color: "#7aa2ff", matrix: [[1, 0, 0], [1, 1, 1]] },
+      { color: "#ff9f1c", matrix: [[0, 0, 1], [1, 1, 1]] }
+    ];
+
+    function createTetrisPiece() {
+      const pick = TETRIS_SHAPES[Math.floor(Math.random() * TETRIS_SHAPES.length)];
+      return {
+        color: pick.color,
+        matrix: pick.matrix.map(r => [...r]),
+        x: 3,
+        y: 0
+      };
+    }
+
+    const gameStates = {
+      snake: {
+        body: [{x: 8, y: 8}, {x: 7, y: 8}, {x: 6, y: 8}],
+        dir: {x: 1, y: 0},
+        nextDir: {x: 1, y: 0},
+        food: {x: 14, y: 8},
+        score: 0,
+        gameOver: false,
+        reason: ""
+      },
+      ship: {
+        x: 150,
+        bullets: [],
+        asteroids: [],
+        particles: [],
+        spawnTimer: 0,
+        score: 0,
+        gameOver: false
+      },
+      tetris: {
+        cols: 10,
+        rows: 16,
+        board: Array.from({ length: 16 }, () => Array(10).fill(null)),
+        piece: null,
+        dropCounter: 0,
+        score: 0,
+        lines: 0,
+        gameOver: false
+      }
+    };
+
+    function resetGame(gameNum) {
+      if (gameNum === 1) {
+        gameStates.snake = {
+          body: [{x: 8, y: 8}, {x: 7, y: 8}, {x: 6, y: 8}],
+          dir: {x: 1, y: 0},
+          nextDir: {x: 1, y: 0},
+          food: {x: 14, y: 8},
+          score: 0,
+          gameOver: false,
+          reason: ""
+        };
+      } else if (gameNum === 2) {
+        gameStates.ship = {
+          x: 150,
+          bullets: [],
+          asteroids: [
+            { x: 60, y: -20, r: 14, speed: 2.2, angle: 0 },
+            { x: 180, y: -70, r: 18, speed: 1.9, angle: 1 }
+          ],
+          particles: [],
+          spawnTimer: 0,
+          score: 0,
+          gameOver: false
+        };
+      } else if (gameNum === 3) {
+        gameStates.tetris = {
+          cols: 10,
+          rows: 16,
+          board: Array.from({ length: 16 }, () => Array(10).fill(null)),
+          piece: createTetrisPiece(),
+          dropCounter: 0,
+          score: 0,
+          lines: 0,
+          gameOver: false
+        };
+      }
+      launchQuickResumeDemo();
+    }
+
+    function stopGameLoop() {
+      if (state.gameLoopId) {
+        clearInterval(state.gameLoopId);
+        state.gameLoopId = null;
+      }
+    }
+
+    function tetrisCollide(board, piece) {
+      for (let r = 0; r < piece.matrix.length; r++) {
+        for (let c = 0; c < piece.matrix[r].length; c++) {
+          if (!piece.matrix[r][c]) continue;
+          const newX = piece.x + c;
+          const newY = piece.y + r;
+          if (newX < 0 || newX >= 10 || newY >= 16) return true;
+          if (newY >= 0 && board[newY][newX]) return true;
         }
+      }
+      return false;
+    }
 
-        function spawnTargets() {
-            if (!gameActive) return;
-
-            if (targets.length < 5) {
-                const types = ['blue_toy', 'red_toy', 'huggy_monster'];
-                const randType = types[Math.floor(Math.random() * types.length)];
-                
-                targets.push({
-                    x: Math.random() * (canvas.width - 80) + 40,
-                    y: Math.random() * (canvas.height - 120) + 40,
-                    vx: (Math.random() - 0.5) * 3,
-                    vy: (Math.random() - 0.5) * 3,
-                    radius: 26,
-                    type: randType
-                });
-            }
-
-            setTimeout(spawnTargets, 800);
-        }
-
-        function gameLoop() {
-            if (!gameActive) return;
-
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-            // Fundo
-            ctx.fillStyle = "#09090d";
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-            // Alvos
-            targets.forEach((target) => {
-                target.x += target.vx;
-                target.y += target.vy;
-
-                if (target.x < target.radius || target.x > canvas.width - target.radius) target.vx *= -1;
-                if (target.y < target.radius || target.y > canvas.height - target.radius) target.vy *= -1;
-
-                ctx.beginPath();
-                ctx.arc(target.x, target.y, target.radius, 0, Math.PI * 2);
-
-                if (target.type === 'blue_toy') {
-                    ctx.fillStyle = '#2563eb';
-                    ctx.fill();
-                    ctx.strokeStyle = '#60a5fa';
-                    ctx.lineWidth = 3;
-                    ctx.stroke();
-                    ctx.fillStyle = '#ffffff';
-                    ctx.font = "bold 11px 'Share Tech Mono'";
-                    ctx.textAlign = 'center';
-                    ctx.fillText('🧸 AZUL', target.x, target.y + 4);
-                } else if (target.type === 'red_toy') {
-                    ctx.fillStyle = '#dc2626';
-                    ctx.fill();
-                    ctx.strokeStyle = '#f87171';
-                    ctx.lineWidth = 3;
-                    ctx.stroke();
-                    ctx.fillStyle = '#ffffff';
-                    ctx.font = "bold 11px 'Share Tech Mono'";
-                    ctx.textAlign = 'center';
-                    ctx.fillText('🤖 VERM.', target.x, target.y + 4);
-                } else {
-                    ctx.fillStyle = '#0f172a';
-                    ctx.fill();
-                    ctx.strokeStyle = '#ef4444';
-                    ctx.lineWidth = 4;
-                    ctx.stroke();
-                    ctx.fillStyle = '#ef4444';
-                    ctx.font = "bold 12px 'Share Tech Mono'";
-                    ctx.textAlign = 'center';
-                    ctx.fillText('⚠️ HUGGY', target.x, target.y + 4);
-                }
-            });
-
-            // Cordas GrabPack
-            grabRopes.forEach((rope, index) => {
-                ctx.beginPath();
-                ctx.moveTo(rope.startX, rope.startY);
-                ctx.lineTo(rope.targetX, rope.targetY);
-                ctx.strokeStyle = rope.hand === 'blue' ? '#3b82f6' : '#ef4444';
-                ctx.lineWidth = 6;
-                ctx.stroke();
-
-                rope.life -= 0.1;
-                if (rope.life <= 0) grabRopes.splice(index, 1);
-            });
-
-            requestAnimationFrame(gameLoop);
-        }
-
-        canvas.addEventListener('mousedown', (e) => {
-            if (!gameActive) return;
-
-            const rect = canvas.getBoundingClientRect();
-            const clickX = e.clientX - rect.left;
-            const clickY = e.clientY - rect.top;
-
-            let currentShootHand = activeHand;
-            if (e.button === 2) currentShootHand = 'red';
-            else if (e.button === 0) currentShootHand = 'blue';
-
-            playSoundEffect(currentShootHand === 'blue' ? 'shoot_blue' : 'shoot_red');
-
-            const startX = currentShootHand === 'blue' ? 40 : canvas.width - 40;
-            grabRopes.push({
-                startX: startX,
-                startY: canvas.height,
-                targetX: clickX,
-                targetY: clickY,
-                hand: currentShootHand,
-                life: 1.0
-            });
-
-            targets.forEach((target, index) => {
-                const dist = Math.hypot(target.x - clickX, target.y - clickY);
-                if (dist < target.radius + 15) {
-                    if (target.type === 'huggy_monster') {
-                        triggerJumpscare();
-                    } else if ((target.type === 'blue_toy' && currentShootHand === 'blue') ||
-                               (target.type === 'red_toy' && currentShootHand === 'red')) {
-                        score++;
-                        targets.splice(index, 1);
-                        document.getElementById('game-score').innerText = `Pontos: ${score} / ${targetScore}`;
-
-                        if (score >= targetScore) {
-                            endGame(true);
-                        }
-                    } else {
-                        triggerGlitchEffect();
-                        timeLeft -= 2;
-                    }
-                }
-            });
+    function tetrisMerge(board, piece) {
+      piece.matrix.forEach((row, r) => {
+        row.forEach((val, c) => {
+          if (val && piece.y + r >= 0) {
+            board[piece.y + r][piece.x + c] = piece.color;
+          }
         });
+      });
+    }
 
-        canvas.addEventListener('contextmenu', e => e.preventDefault());
+    function tetrisRotate(matrix) {
+      return matrix[0].map((_, idx) => matrix.map(row => row[idx]).reverse());
+    }
 
-        function triggerJumpscare() {
-            gameActive = false;
-            clearInterval(timerInterval);
-            playSoundEffect('jumpscare');
-
-            document.getElementById('jumpscare-overlay').classList.remove('hidden');
-            document.body.classList.add('jumpscare-shake');
-            setTimeout(() => {
-                document.body.classList.remove('jumpscare-shake');
-            }, 1500);
+    function tetrisSweep(t) {
+      let cleared = 0;
+      for (let r = t.rows - 1; r >= 0; r--) {
+        if (t.board[r].every(cell => cell !== null)) {
+          t.board.splice(r, 1);
+          t.board.unshift(Array(t.cols).fill(null));
+          cleared++;
+          r++;
         }
+      }
+      if (cleared > 0) {
+        t.lines += cleared;
+        t.score += cleared * 100;
+      }
+    }
 
-        function resetGameFromJumpscare() {
-            document.getElementById('jumpscare-overlay').classList.add('hidden');
-            startGame();
-        }
+    function launchQuickResumeDemo() {
+      cmdInput.blur();
 
-        function endGame(won) {
-            gameActive = false;
-            clearInterval(timerInterval);
-            const overlay = document.getElementById('game-overlay');
-            const title = document.getElementById('overlay-title');
-            const desc = document.getElementById('overlay-desc');
+      const names = {
+        1: "Snake Pixel",
+        2: "Nave vs Asteroides",
+        3: "Tetris Vortex"
+      };
+      const controlsHelp = {
+        1: "🐍 SNAKE: Use as setas ← ↑ ↓ → para mover. Cuidado com as bordas e o próprio corpo!",
+        2: "🚀 NAVE: Setas ← → movem, ESPAÇO atira. Desvie ou destrua os asteroides antes de explodir!",
+        3: "🧱 TETRIS: Setas ← → movem, ↑ gira a peça, ↓ acelera a queda."
+      };
 
-            overlay.classList.remove('hidden');
+      const currentName = names[state.activeGame];
+      document.getElementById('gameHud').textContent = `Ativo: ${currentName}`;
 
-            if (won) {
-                playSoundEffect('click');
-                title.innerText = "⚡ TESTE APROVADO!";
-                title.className = "text-3xl font-bold text-green-400 mb-2 font-mono";
-                desc.innerText = "Parabéns! Você demonstrou maestria no uso do GrabPack e provou estar pronto para o turno noturno na Playtime Co.";
+      if (!gameStates.tetris.piece) {
+        gameStates.tetris.piece = createTetrisPiece();
+      }
+      if (gameStates.ship.asteroids.length === 0 && !gameStates.ship.gameOver) {
+        gameStates.ship.asteroids.push({ x: 80, y: -15, r: 15, speed: 2.3, angle: 0 });
+      }
+
+      openDrawer(`⚡ Quick-Resume — ${currentName} (Troca instantânea em 1s)`, `
+        <div class="game-wrap">
+          <canvas id="gameCanvas" width="300" height="240" tabindex="0"></canvas>
+          <div style="flex:1; min-width:240px;">
+            <p style="color:var(--green); margin-bottom:8px;">${controlsHelp[state.activeGame]}</p>
+            <p style="color:var(--muted); margin-bottom:8px;">
+              Troque de jogo a qualquer momento — o estado atual fica congelado na memória RAM:
+            </p>
+            <div class="game-switcher">
+              <button class="dock-btn ${state.activeGame === 1 ? 'active-tab' : ''}" onclick="switchQuickResume(1)">🐍 1. Snake</button>
+              <button class="dock-btn ${state.activeGame === 2 ? 'active-tab' : ''}" onclick="switchQuickResume(2)">🚀 2. Nave</button>
+              <button class="dock-btn ${state.activeGame === 3 ? 'active-tab' : ''}" onclick="switchQuickResume(3)">🧱 3. Tetris</button>
+              <button class="dock-btn" style="border-color:var(--yellow); color:var(--yellow);" onclick="resetGame(${state.activeGame})">🔄 Reiniciar Jogo</button>
+            </div>
+          </div>
+        </div>
+      `);
+
+      const canvas = document.getElementById('gameCanvas');
+      const ctx = canvas.getContext('2d');
+      let snakeTick = 0;
+
+      state.gameLoopId = setInterval(() => {
+        ctx.fillStyle = "#050817";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        // JOGO 1: SNAKE PIXEL
+        if (state.activeGame === 1) {
+          const s = gameStates.snake;
+          const grid = 15;
+          const cols = 20;
+          const rows = 16;
+
+          ctx.strokeStyle = "#ff8fab";
+          ctx.lineWidth = 2;
+          ctx.strokeRect(1, 1, canvas.width - 2, canvas.height - 2);
+
+          if (!s.gameOver) {
+            snakeTick++;
+            if (snakeTick >= 3) {
+              snakeTick = 0;
+              s.dir = s.nextDir;
+              const head = { x: s.body[0].x + s.dir.x, y: s.body[0].y + s.dir.y };
+
+              if (head.x < 0 || head.x >= cols || head.y < 0 || head.y >= rows) {
+                s.gameOver = true;
+                s.reason = "Bateu na borda!";
+              } else if (s.body.some(part => part.x === head.x && part.y === head.y)) {
+                s.gameOver = true;
+                s.reason = "Bateu no próprio corpo!";
+              } else {
+                s.body.unshift(head);
+                if (head.x === s.food.x && head.y === s.food.y) {
+                  s.score += 10;
+                  do {
+                    s.food = {
+                      x: Math.floor(Math.random() * cols),
+                      y: Math.floor(Math.random() * rows)
+                    };
+                  } while (s.body.some(p => p.x === s.food.x && p.y === s.food.y));
+                } else {
+                  s.body.pop();
+                }
+              }
             }
+          }
+
+          ctx.fillStyle = "#ff8fab";
+          ctx.fillRect(s.food.x * grid + 1, s.food.y * grid + 1, grid - 2, grid - 2);
+
+          s.body.forEach((part, i) => {
+            ctx.fillStyle = i === 0 ? "#a3ffcb" : "#5ef29c";
+            ctx.fillRect(part.x * grid + 1, part.y * grid + 1, grid - 2, grid - 2);
+          });
+
+          ctx.fillStyle = "#fff";
+          ctx.font = "18px VT323";
+          ctx.fillText(`Pontos: ${s.score}`, 8, 18);
+
+          if (s.gameOver) {
+            ctx.fillStyle = "rgba(5, 8, 23, 0.82)";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = "#ff8fab";
+            ctx.font = "28px VT323";
+            ctx.fillText("GAME OVER!", 92, 100);
+            ctx.fillStyle = "#ffd166";
+            ctx.font = "20px VT323";
+            ctx.fillText(s.reason, 82, 126);
+            ctx.fillStyle = "#fff";
+            ctx.fillText("Aperte R ou clique em Reiniciar", 48, 156);
+          }
         }
-    </script>
+
+        // JOGO 2: NAVE VS ASTEROIDES
+        else if (state.activeGame === 2) {
+          const sh = gameStates.ship;
+
+          ctx.fillStyle = "rgba(255,255,255,0.4)";
+          ctx.fillRect(40, 30, 2, 2);
+          ctx.fillRect(210, 80, 2, 2);
+          ctx.fillRect(120, 170, 2, 2);
+
+          if (!sh.gameOver) {
+            sh.spawnTimer++;
+            if (sh.spawnTimer >= 26) {
+              sh.spawnTimer = 0;
+              sh.asteroids.push({
+                x: 20 + Math.random() * 260,
+                y: -20,
+                r: 12 + Math.random() * 10,
+                speed: 2.2 + Math.random() * 1.8,
+                angle: Math.random() * Math.PI
+              });
+            }
+
+            ctx.fillStyle = "#64dfdf";
+            ctx.beginPath();
+            ctx.moveTo(sh.x, 204);
+            ctx.lineTo(sh.x - 14, 226);
+            ctx.lineTo(sh.x + 14, 226);
+            ctx.closePath();
+            ctx.fill();
+            ctx.fillStyle = "#ffd166";
+            ctx.fillRect(sh.x - 4, 226, 8, 5);
+
+            ctx.fillStyle = "#ffd166";
+            sh.bullets.forEach(b => {
+              b.y -= 7;
+              ctx.fillRect(b.x - 2, b.y, 4, 9);
+            });
+            sh.bullets = sh.bullets.filter(b => b.y > -10);
+
+            sh.asteroids.forEach(ast => {
+              ast.y += ast.speed;
+              ast.angle += 0.04;
+
+              sh.bullets.forEach(b => {
+                const dist = Math.hypot(b.x - ast.x, b.y - ast.y);
+                if (dist < ast.r + 4) {
+                  ast.hit = true;
+                  b.y = -50;
+                  sh.score += 15;
+                  for (let p = 0; p < 8; p++) {
+                    sh.particles.push({
+                      x: ast.x, y: ast.y,
+                      vx: (Math.random() - 0.5) * 6,
+                      vy: (Math.random() - 0.5) * 6,
+                      life: 16,
+                      color: "#ffd166"
+                    });
+                  }
+                }
+              });
+
+              const distShip = Math.hypot(sh.x - ast.x, 216 - ast.y);
+              if (distShip < ast.r + 11) {
+                sh.gameOver = true;
+                for (let p = 0; p < 28; p++) {
+                  sh.particles.push({
+                    x: sh.x, y: 216,
+                    vx: (Math.random() - 0.5) * 9,
+                    vy: (Math.random() - 0.5) * 9,
+                    life: 30,
+                    color: p % 2 === 0 ? "#ff8fab" : "#ffd166"
+                  });
+                }
+              }
+            });
+
+            sh.asteroids = sh.asteroids.filter(a => !a.hit && a.y < 265);
+          }
+
+          sh.asteroids.forEach(ast => {
+            ctx.save();
+            ctx.translate(ast.x, ast.y);
+            ctx.rotate(ast.angle);
+            ctx.fillStyle = "#9b8778";
+            ctx.strokeStyle = "#d6ccc2";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(0, 0, ast.r, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = "#6c584c";
+            ctx.fillRect(-ast.r * 0.4, -ast.r * 0.3, 5, 5);
+            ctx.restore();
+          });
+
+          sh.particles.forEach(p => {
+            p.x += p.vx;
+            p.y += p.vy;
+            p.life--;
+            ctx.fillStyle = p.color;
+            ctx.fillRect(p.x, p.y, 4, 4);
+          });
+          sh.particles = sh.particles.filter(p => p.life > 0);
+
+          ctx.fillStyle = "#fff";
+          ctx.font = "18px VT323";
+          ctx.fillText(`Pontos: ${sh.score}`, 8, 18);
+
+          if (sh.gameOver) {
+            ctx.fillStyle = "rgba(5, 8, 23, 0.78)";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = "#ff8fab";
+            ctx.font = "28px VT323";
+            ctx.fillText("NAVE EXPLODIU!", 76, 102);
+            ctx.fillStyle = "#ffd166";
+            ctx.font = "20px VT323";
+            ctx.fillText(`Pontuação Final: ${sh.score}`, 84, 130);
+            ctx.fillStyle = "#fff";
+            ctx.fillText("Aperte R ou clique em Reiniciar", 48, 158);
+          }
+        }
+
+        // JOGO 3: TETRIS VORTEX
+        else if (state.activeGame === 3) {
+          const t = gameStates.tetris;
+          const cell = 14;
+          const offsetX = 45;
+          const offsetY = 8;
+
+          ctx.strokeStyle = "#4c6ef5";
+          ctx.lineWidth = 2;
+          ctx.strokeRect(offsetX - 2, offsetY - 2, t.cols * cell + 4, t.rows * cell + 4);
+
+          if (!t.gameOver) {
+            t.dropCounter++;
+            if (t.dropCounter >= 12) {
+              t.dropCounter = 0;
+              t.piece.y++;
+              if (tetrisCollide(t.board, t.piece)) {
+                t.piece.y--;
+                tetrisMerge(t.board, t.piece);
+                tetrisSweep(t);
+                t.piece = createTetrisPiece();
+                if (tetrisCollide(t.board, t.piece)) {
+                  t.gameOver = true;
+                }
+              }
+            }
+          }
+
+          for (let r = 0; r < t.rows; r++) {
+            for (let c = 0; c < t.cols; c++) {
+              if (t.board[r][c]) {
+                ctx.fillStyle = t.board[r][c];
+                ctx.fillRect(offsetX + c * cell, offsetY + r * cell, cell - 1, cell - 1);
+              }
+            }
+          }
+
+          if (t.piece) {
+            ctx.fillStyle = t.piece.color;
+            t.piece.matrix.forEach((row, r) => {
+              row.forEach((val, c) => {
+                if (val) {
+                  ctx.fillRect(
+                    offsetX + (t.piece.x + c) * cell,
+                    offsetY + (t.piece.y + r) * cell,
+                    cell - 1,
+                    cell - 1
+                  );
+                }
+              });
+            });
+          }
+
+          ctx.fillStyle = "#fff";
+          ctx.font = "18px VT323";
+          ctx.fillText("PONTOS", 205, 36);
+          ctx.fillStyle = "#5ef29c";
+          ctx.fillText(`${t.score}`, 205, 56);
+          ctx.fillStyle = "#fff";
+          ctx.fillText("LINHAS", 205, 92);
+          ctx.fillStyle = "#ffd166";
+          ctx.fillText(`${t.lines}`, 205, 112);
+
+          if (t.gameOver) {
+            ctx.fillStyle = "rgba(5, 8, 23, 0.84)";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = "#ff8fab";
+            ctx.font = "28px VT323";
+            ctx.fillText("TETRIS GAME OVER!", 64, 102);
+            ctx.fillStyle = "#ffd166";
+            ctx.font = "20px VT323";
+            ctx.fillText(`Pontos: ${t.score} | Linhas: ${t.lines}`, 72, 130);
+            ctx.fillStyle = "#fff";
+            ctx.fillText("Aperte R ou clique em Reiniciar", 48, 158);
+          }
+        }
+      }, 35);
+    }
+
+    function switchQuickResume(targetGame) {
+      if (targetGame) {
+        state.activeGame = targetGame;
+      } else {
+        state.activeGame = (state.activeGame % 3) + 1;
+      }
+      const names = { 1: "Snake Pixel", 2: "Nave vs Asteroides", 3: "Tetris Vortex" };
+      log(`⚡ Quick-Resume: Alternado para '${names[state.activeGame]}' em 0.9s sem perder o estado!`, 'msg-ok');
+      launchQuickResumeDemo();
+    }
+
+    function execute(raw) {
+      const cmd = normalize(raw);
+      if (!cmd) return;
+
+      if (state.history[state.history.length - 1] !== raw) {
+        state.history.push(raw);
+      }
+      state.historyIndex = state.history.length;
+
+      log(`vortex@pc:~$ ${raw}`, 'msg-user');
+
+      if (cmd === 'limpar' || cmd === 'clear') {
+        output.innerHTML = '';
+        return;
+      }
+
+      if (cmd === 'ajuda' || cmd === 'help') {
+        log("Comandos: apresentar | resume | snake | nave | tetris | duo | desempenho | arquivos | notas | calc | navegador | calendario | loja | scan | firewall | acessibilidade | tema | limpar\nOu digite qualquer pergunta livre para a Vortex AI!", 'msg-sys');
+        return;
+      }
+
+      if (cmd === 'tema') {
+        cycleTheme();
+        return;
+      }
+
+      if (cmd === 'apresentar') {
+        const text = presentationSlides[state.slideStep];
+        log(`🎤 [${state.slideStep + 1}/${presentationSlides.length}] ${text}`, 'msg-warn');
+        state.slideStep = (state.slideStep + 1) % presentationSlides.length;
+        return;
+      }
+
+      if (cmd === 'desempenho') {
+        log("📊 Comparativo de consumo de memória RAM e energia carregado abaixo.", 'msg-ok');
+        openDrawer("📊 Desempenho & Consumo de Energia (Slide 8)", `
+          <div class="bar-row">
+            <div class="bar-label"><span>🚀 VORTEX OS (Modo Console Leve)</span><span style="color:var(--green)">320 MB RAM • Bateria +40%</span></div>
+            <div class="bar-track"><div class="bar-fill" style="width:12%; background:var(--green);"></div></div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-label"><span>🐢 Sistemas Tradicionais Pesados</span><span style="color:var(--pink)">4.200 MB RAM • Alto Consumo</span></div>
+            <div class="bar-track"><div class="bar-fill" style="width:88%; background:var(--pink);"></div></div>
+          </div>
+          <p style="color:var(--muted); margin-top:8px;">Como não precisa renderizar propagandas nem interfaces pesadas o tempo todo, o Vortex OS responde instantaneamente mesmo em notebooks mais antigos.</p>
+        `);
+        return;
+      }
+
+      if (cmd === 'resume') { launchQuickResumeDemo(); return; }
+      if (cmd === 'snake') { switchQuickResume(1); return; }
+      if (cmd === 'nave') { switchQuickResume(2); return; }
+      if (cmd === 'tetris') { switchQuickResume(3); return; }
+
+      if (cmd === 'duo') {
+        state.duo = !state.duo;
+        document.getElementById('duoHud').textContent = state.duo ? "Conectado (START)" : "Standby";
+        log(state.duo
+          ? "🎮 Quick-Duo: Botão START detectado! 2º Controle pronto em 0ms."
+          : "🎮 Quick-Duo: 2º Controle desconectado.", state.duo ? 'msg-ok' : 'msg-warn');
+        return;
+      }
+
+      if (cmd === 'apps') {
+        openDrawer("📦 Aplicativos Inclusos (Controle via Console)", `
+          <div style="display:flex; flex-wrap:wrap; gap:8px;">
+            <button class="dock-btn" onclick="execute('navegador')">🌐 Navegador</button>
+            <button class="dock-btn" onclick="execute('notas')">📝 Bloco de Notas</button>
+            <button class="dock-btn" onclick="execute('arquivos')">📁 Arquivos</button>
+            <button class="dock-btn" onclick="execute('calc')">🧮 Calculadora</button>
+            <button class="dock-btn" onclick="execute('calendario')">📅 Calendário</button>
+            <button class="dock-btn" onclick="execute('loja')">🛒 Loja de Apps</button>
+          </div>
+        `);
+        return;
+      }
+
+      if (cmd === 'arquivos') {
+        const names = Object.keys(state.files);
+        log("Arquivos em /home/vortex: " + names.join(" | "), 'msg-ok');
+        openDrawer("📁 Gerenciador de Arquivos (Salvo no Sistema)", `
+          <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+            ${names.map(n => `<button class="dock-btn" onclick="openFile('${n}')">📄 ${n}</button>`).join('')}
+          </div>
+          <div id="fileEditorBox" style="color:var(--muted);">Clique em um arquivo acima para ler ou editar.</div>
+          <div style="display:flex; gap:8px; margin-top:10px;">
+            <input id="newFileInput" placeholder="Criar novo arquivo (ex: resumo.txt)..." />
+            <button class="dock-btn" onclick="createNewFile()">+ Criar</button>
+          </div>
+        `);
+        return;
+      }
+
+      if (cmd === 'notas') {
+        openDrawer("📝 Bloco de Notas (Persistente)", `
+          <textarea id="noteBox" rows="3">${state.notes}</textarea>
+          <button class="dock-btn highlight" style="margin-top:8px;" onclick="saveNotes()">💾 Salvar no Sistema</button>
+        `);
+        return;
+      }
+
+      if (cmd === 'navegador') {
+        openDrawer("🌐 Navegador Vortex Lite (Sem Propagandas)", `
+          <div style="display:flex; gap:8px;">
+            <input id="urlInput" value="https://vortex-os.local/documentacao" />
+            <button class="dock-btn" onclick="log('Página carregada em 0.03s com bloqueador de anúncios ativo.', 'msg-ok')">Ir</button>
+          </div>
+        `);
+        return;
+      }
+
+      if (cmd === 'calc') {
+        openDrawer("🧮 Calculadora", `
+          <div style="display:flex; gap:8px;">
+            <input id="calcInput" placeholder="Ex: (150 * 3) + 50" />
+            <button class="dock-btn" onclick="runCalc()">Calcular</button>
+          </div>
+        `);
+        return;
+      }
+
+      if (cmd === 'calendario') {
+        const data = new Date().toLocaleDateString('pt-BR', { dateStyle: 'full' });
+        log(`📅 Data atual do sistema: ${data}.`, 'msg-ok');
+        return;
+      }
+
+      if (cmd === 'loja') {
+        openDrawer("🛒 Loja de Aplicativos Gratuita", `
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="dock-btn" onclick="log('Python IDE instalado sem anúncios!', 'msg-ok')">+ Python IDE</button>
+            <button class="dock-btn" onclick="log('Emulador Retrô instalado!', 'msg-ok')">+ Emulador Retrô</button>
+            <button class="dock-btn" onclick="log('Editor de Código instalado!', 'msg-ok')">+ Editor de Código</button>
+          </div>
+        `);
+        return;
+      }
+
+      if (cmd === 'scan') {
+        log("🛡️ Varredura antivírus concluída pelo console: 1.480 arquivos verificados, 0 ameaças encontradas.", 'msg-ok');
+        return;
+      }
+
+      if (cmd === 'firewall') {
+        state.firewall = !state.firewall;
+        document.getElementById('fwHud').textContent = state.firewall ? "ON" : "OFF";
+        log(`🛡️ Firewall ${state.firewall ? 'ATIVADO' : 'DESATIVADO'}.`, state.firewall ? 'msg-ok' : 'msg-warn');
+        return;
+      }
+
+      if (cmd === 'acessibilidade') {
+        openDrawer("♿ Recursos de Acessibilidade", `
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="dock-btn" onclick="toggleVoice()">🔊 Leitor de Tela</button>
+            <button class="dock-btn" onclick="changeFont(2)">🔠 Aumentar Fonte</button>
+            <button class="dock-btn" onclick="changeFont(-2)">🔡 Diminuir Fonte</button>
+            <button class="dock-btn" onclick="document.body.classList.toggle('high-contrast')">🌓 Alto Contraste</button>
+          </div>
+        `);
+        return;
+      }
+
+      askVortexAI(raw);
+    }
+
+    function openFile(name) {
+      const box = document.getElementById('fileEditorBox');
+      box.innerHTML = `
+        <strong style="color:var(--cyan);">Editando: ${name}</strong>
+        <textarea id="fileContentArea" rows="3">${state.files[name]}</textarea>
+        <button class="dock-btn highlight" style="margin-top:6px;" onclick="saveFileContent('${name}')">💾 Salvar Arquivo</button>
+      `;
+    }
+
+    function saveFileContent(name) {
+      state.files[name] = document.getElementById('fileContentArea').value;
+      localStorage.setItem('vortex_files', JSON.stringify(state.files));
+      log(`📁 Arquivo '${name}' salvo permanentemente!`, 'msg-ok');
+    }
+
+    function createNewFile() {
+      const name = document.getElementById('newFileInput').value.trim();
+      if (!name) return;
+      state.files[name] = "Novo arquivo criado no Vortex OS.";
+      localStorage.setItem('vortex_files', JSON.stringify(state.files));
+      execute('arquivos');
+      openFile(name);
+    }
+
+    function saveNotes() {
+      state.notes = document.getElementById('noteBox').value;
+      localStorage.setItem('vortex_notes', state.notes);
+      log("📝 Bloco de Notas salvo!", 'msg-ok');
+    }
+
+    function runCalc() {
+      const expr = document.getElementById('calcInput').value;
+      if (!/^[0-9+\-*/().\s]+$/.test(expr)) {
+        log("Expressão inválida.", 'msg-warn');
+        return;
+      }
+      const res = Function(`"use strict"; return (${expr})`)();
+      log(`🧮 ${expr} = ${res}`, 'msg-ok');
+    }
+
+    function toggleVoice() {
+      state.voice = !state.voice;
+      log(state.voice ? "🔊 Leitor de tela ativado." : "🔇 Leitor de tela desativado.", 'msg-ok');
+    }
+
+    function changeFont(delta) {
+      state.fontSize = Math.min(30, Math.max(15, state.fontSize + delta));
+      document.documentElement.style.setProperty('--font-size', state.fontSize + 'px');
+      log(`Fonte ajustada para ${state.fontSize}px.`, 'msg-ok');
+    }
+
+    function handleSend() {
+      const val = cmdInput.value;
+      cmdInput.value = '';
+      execute(val);
+    }
+
+    cmdInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        handleSend();
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        if (state.historyIndex > 0) {
+          state.historyIndex--;
+          cmdInput.value = state.history[state.historyIndex];
+        }
+      } else if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        if (state.historyIndex < state.history.length - 1) {
+          state.historyIndex++;
+          cmdInput.value = state.history[state.historyIndex];
+        } else {
+          state.historyIndex = state.history.length;
+          cmdInput.value = '';
+        }
+      } else if (e.key === 'Tab') {
+        e.preventDefault();
+        const current = normalize(cmdInput.value);
+        if (!current) return;
+        const match = availableCommands.find(c => c.startsWith(current));
+        if (match) cmdInput.value = match;
+      }
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (!state.gameLoopId || document.activeElement === cmdInput) return;
+
+      if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", " "].includes(e.key)) {
+        e.preventDefault();
+      }
+
+      if (e.key.toLowerCase() === 'r') {
+        resetGame(state.activeGame);
+        return;
+      }
+
+      if (state.activeGame === 1) {
+        const d = gameStates.snake.dir;
+        if (e.key === 'ArrowUp' && d.y !== 1) gameStates.snake.nextDir = {x: 0, y: -1};
+        if (e.key === 'ArrowDown' && d.y !== -1) gameStates.snake.nextDir = {x: 0, y: 1};
+        if (e.key === 'ArrowLeft' && d.x !== 1) gameStates.snake.nextDir = {x: -1, y: 0};
+        if (e.key === 'ArrowRight' && d.x !== -1) gameStates.snake.nextDir = {x: 1, y: 0};
+      } else if (state.activeGame === 2) {
+        const sh = gameStates.ship;
+        if (sh.gameOver) return;
+        if (e.key === 'ArrowLeft') sh.x = Math.max(18, sh.x - 16);
+        if (e.key === 'ArrowRight') sh.x = Math.min(282, sh.x + 16);
+        if (e.key === ' ') sh.bullets.push({ x: sh.x, y: 198 });
+      } else if (state.activeGame === 3) {
+        const t = gameStates.tetris;
+        if (t.gameOver || !t.piece) return;
+        if (e.key === 'ArrowLeft') {
+          t.piece.x--;
+          if (tetrisCollide(t.board, t.piece)) t.piece.x++;
+        } else if (e.key === 'ArrowRight') {
+          t.piece.x++;
+          if (tetrisCollide(t.board, t.piece)) t.piece.x--;
+        } else if (e.key === 'ArrowDown') {
+          t.piece.y++;
+          if (tetrisCollide(t.board, t.piece)) t.piece.y--;
+        } else if (e.key === 'ArrowUp') {
+          const prev = t.piece.matrix;
+          t.piece.matrix = tetrisRotate(t.piece.matrix);
+          if (tetrisCollide(t.board, t.piece)) t.piece.matrix = prev;
+        }
+      }
+    });
+
+    window.addEventListener('gamepadconnected', (e) => {
+      state.duo = true;
+      document.getElementById('duoHud').textContent = "Controle Real Conectado!";
+      log(`🎮 Quick-Duo: Controle físico detectado (${e.gamepad.id.slice(0, 28)}...)!`, 'msg-ok');
+    });
+
+    setInterval(() => {
+      document.getElementById('clockHud').textContent = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+    }, 1000);
+
+    runBoot();
+  </script>
 </body>
 </html>
